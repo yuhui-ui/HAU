@@ -1,0 +1,453 @@
+{
+  "name": "hau-evo",
+  "description": "淮安大学大华 EVO 门禁 / 通行记录（登录后从 data/hau-evo-session.json 读取服务器、token 和版本）",
+  "baseUrl": "https://127.0.0.1",
+  "headers": {
+    "User-Client": "6",
+    "Accept": "application/json"
+  },
+  "auth": {
+    "mode": "bearer",
+    "refreshScript": "scripts/hau-evo-login.mjs",
+    "treat401AsAuthFailure": true,
+    "detectHtmlLogin": false,
+    "sessionExpiredPatterns": [
+      "27001007",
+      "session 信息失效",
+      "登录已失效",
+      "请重新登录",
+      "token失效"
+    ]
+  },
+  "storage": {
+    "sessionFile": "data/hau-evo-session.json"
+  },
+  "defaults": {
+    "timeoutMs": 15000
+  },
+  "vars": {
+    "queryFlag": "1",
+    "pageNum": "1",
+    "pageSize": "20"
+  },
+  "actions": {
+    "person": {
+      "method": "GET",
+      "path": "/evo-apigw/evo-erm/{{evoErmVersion}}/person/permission",
+      "response": {
+        "success": {
+          "path": "success",
+          "equals": true
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": [
+          "data",
+          ""
+        ],
+        "fields": {
+          "personId": [
+            "personId",
+            "id"
+          ],
+          "name": [
+            "name"
+          ],
+          "code": [
+            "code"
+          ],
+          "personType": [
+            "personType"
+          ],
+          "orgName": [
+            "orgName"
+          ],
+          "phone": [
+            "phone"
+          ]
+        }
+      }
+    },
+    "inout_list_fas": {
+      "method": "GET",
+      "path": "/evo-apigw/evo-edu-fas/{{evoFasVersion}}/recognition-record/inout/list",
+      "query": {
+        "date": "{{date}}",
+        "personId": "{{personId}}"
+      },
+      "response": {
+        "success": {
+          "path": "success",
+          "equals": true
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": [
+          "data.value",
+          "data.recognitionRecord",
+          "data.recognitionRecords",
+          "value",
+          "recognitionRecord",
+          "recognitionRecords"
+        ],
+        "fields": {
+          "time": [
+            "eventTime",
+            "inoutTime",
+            "eventTimeStr",
+            "time"
+          ],
+          "type": [
+            "inoutType",
+            "eventType"
+          ],
+          "channel": [
+            "channelName",
+            "deviceName",
+            "doorName"
+          ],
+          "temperature": [
+            "temperature"
+          ],
+          "overTemperature": [
+            "overTemperature"
+          ],
+          "temperatureStat": [
+            "temperatureStat"
+          ]
+        }
+      }
+    },
+    "inout_list_gas": {
+      "method": "GET",
+      "path": "/evo-apigw/evo-edu-gas/{{evoGasVersion}}/event-record/event/list",
+      "query": {
+        "date": "{{date}}",
+        "personId": "{{personId}}"
+      },
+      "response": {
+        "success": {
+          "path": "success",
+          "equals": true
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": [
+          "data.value",
+          "data.eventRecord",
+          "data.eventRecords",
+          "data.eventRecordList",
+          "value",
+          "eventRecord",
+          "eventRecords",
+          "eventRecordList"
+        ],
+        "fields": {
+          "time": [
+            "eventTime",
+            "inoutTime",
+            "eventTimeStr",
+            "time"
+          ],
+          "type": [
+            "inoutType",
+            "eventType"
+          ],
+          "channel": [
+            "channelName",
+            "deviceName",
+            "doorName"
+          ],
+          "temperature": [
+            "temperature"
+          ],
+          "overTemperature": [
+            "overTemperature"
+          ],
+          "temperatureStat": [
+            "temperatureStat"
+          ]
+        }
+      }
+    },
+    "leave_types": {
+      "method": "GET",
+      "path": "/evo-apigw/evo-erm/{{evoErmVersion}}/approval/leave/type",
+      "response": {
+        "success": {
+          "path": "success",
+          "equals": true
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsMap": {
+          "path": "data"
+        },
+        "fields": {
+          "value": "value",
+          "name": "name"
+        }
+      }
+    },
+    "leave_list": {
+      "method": "GET",
+      "path": "/evo-apigw/evo-erm/{{evoErmVersion}}/approval/leave/info",
+      "query": {
+        "personId": "{{personId}}",
+        "personType": "{{nowPersonType}}",
+        "orgCode": "{{orgCode}}",
+        "queryFlag": "{{queryFlag}}",
+        "pageNum": "{{pageNum}}",
+        "pageSize": "{{pageSize}}"
+      },
+      "response": {
+        "success": {
+          "path": "success",
+          "equals": true
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": [
+          "data.list",
+          "data.records",
+          "list",
+          "records"
+        ],
+        "fields": {
+          "id": [
+            "id",
+            "approvalId"
+          ],
+          "approvalId": [
+            "approvalId",
+            "id"
+          ],
+          "personName": [
+            "personName"
+          ],
+          "personCode": [
+            "personCode"
+          ],
+          "orgName": [
+            "orgName"
+          ],
+          "leaveType": [
+            "leaveType"
+          ],
+          "applyTime": [
+            "applyTime"
+          ],
+          "startTime": [
+            "leaveStartTime",
+            "startTime"
+          ],
+          "endTime": [
+            "leaveEndTime",
+            "endTime"
+          ],
+          "approvalStat": [
+            "approvalStat"
+          ],
+          "leaveState": [
+            "leaveState"
+          ],
+          "reason": [
+            "reason"
+          ]
+        }
+      }
+    },
+    "leave_apply": {
+      "method": "POST",
+      "path": "/evo-apigw/evo-erm/{{evoErmVersion}}/approval/leave",
+      "body": {
+        "personId": "{{personId}}",
+        "proposerId": "{{personId}}",
+        "leaveType": "{{leaveType}}",
+        "startTime": "{{startTime}}",
+        "endTime": "{{endTime}}",
+        "reason": "{{reason}}",
+        "approvalPhoto": "{{approvalPhoto}}",
+        "personType": "{{nowPersonType}}",
+        "approvalStat": 0
+      },
+      "response": {
+        "success": {
+          "path": "success",
+          "equals": true
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": [
+          "data",
+          ""
+        ],
+        "fields": {
+          "id": [
+            "value",
+            "id",
+            "approvalId"
+          ]
+        }
+      }
+    },
+    "leave_cancel": {
+      "method": "POST",
+      "path": "/evo-apigw/evo-erm/{{evoErmVersion}}/approval/change/recall",
+      "body": {
+        "approvalStat": 4,
+        "type": 1,
+        "id": "{{approvalId}}",
+        "personType": "{{nowPersonType}}"
+      },
+      "response": {
+        "success": {
+          "path": "success",
+          "equals": true
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": [
+          "data",
+          ""
+        ]
+      }
+    },
+    "leave_detail": {
+      "method": "GET",
+      "path": "/evo-apigw/evo-erm/{{evoErmVersion}}/approval/leave/detail/{{approvalId}}",
+      "response": {
+        "success": {
+          "path": "success",
+          "equals": true
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": [
+          "data",
+          ""
+        ],
+        "fields": {
+          "id": [
+            "id",
+            "approvalId"
+          ],
+          "approvalId": [
+            "approvalId",
+            "id"
+          ],
+          "personId": [
+            "personId"
+          ],
+          "proposerId": [
+            "proposerId"
+          ],
+          "personName": [
+            "personName"
+          ],
+          "personCode": [
+            "personCode"
+          ],
+          "leaveType": [
+            "leaveType"
+          ],
+          "startTime": [
+            "leaveStartTime",
+            "startTime"
+          ],
+          "endTime": [
+            "leaveEndTime",
+            "endTime"
+          ],
+          "applyTime": [
+            "applyTime"
+          ],
+          "approvalStat": [
+            "approvalStat"
+          ],
+          "leaveState": [
+            "leaveState"
+          ],
+          "reason": [
+            "reason"
+          ],
+          "approvalPhoto": [
+            "approvalPhoto"
+          ],
+          "approvalPowerList": [
+            "approvalPowerList"
+          ]
+        }
+      }
+    },
+    "leave_update": {
+      "method": "PUT",
+      "path": "/evo-apigw/evo-erm/{{evoErmVersion}}/approval/leave/info",
+      "body": {
+        "id": "{{approvalId}}",
+        "approvalStat": 5,
+        "personId": "{{personId}}",
+        "proposerId": "{{personId}}",
+        "leaveType": "{{leaveType}}",
+        "startTime": "{{startTime}}",
+        "endTime": "{{endTime}}",
+        "reason": "{{reason}}",
+        "approvalPhoto": "{{approvalPhoto}}",
+        "personType": "{{nowPersonType}}"
+      },
+      "response": {
+        "success": {
+          "path": "success",
+          "equals": true
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": [
+          "data",
+          ""
+        ]
+      }
+    },
+    "leave_approve": {
+      "method": "PUT",
+      "path": "/evo-apigw/evo-erm/{{evoErmVersion}}/approval/{{approvalId}}",
+      "body": {
+        "approvalStat": "{{decision}}",
+        "type": 1,
+        "id": "{{approvalId}}"
+      },
+      "response": {
+        "success": {
+          "path": "success",
+          "equals": true
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": [
+          "data",
+          ""
+        ]
+      }
+    }
+  }
+}

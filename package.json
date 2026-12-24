@@ -1,0 +1,28 @@
+{
+  "name": "class-grabber-mcp",
+  "version": "0.1.0",
+  "description": "淮安大学校园数据面板与 MCP：课表、成绩、考试、晨跑、课外锻炼、PU校园、学习通、门禁与选课",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "bin": {
+    "class-grabber-mcp": "src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "mock": "node test/mock-server.js",
+    "dashboard": "node src/dashboard.js",
+    "switch-account": "node scripts/switch-account.mjs",
+    "make-config": "node scripts/make-config.mjs",
+    "sync-readme": "node scripts/sync-readme.mjs",
+    "test": "node test/smoke.mjs && node test/mcp-tools.mjs && node test/evo.mjs",
+    "check": "node --check src/index.js && node --check src/config.js && node --check src/http.js && node --check src/actions.js && node --check src/monitor.js && node --check src/browser.js && node --check src/page.js && node --check src/dashboard.js && node --check src/util.js && node --check src/secrets.js && node --check src/xxt.js && node --check src/xxt-courses.js && node --check src/evo.js && node --check scripts/hau-cas-login.mjs && node --check scripts/hau-msign-login.mjs && node --check scripts/hau-pu-login.mjs && node --check scripts/hau-evo-login.mjs && node --check scripts/switch-account.mjs && node --check scripts/make-config.mjs && node --check scripts/sync-readme.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "zod": "^3.25.0"
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "name": "hau-pu",
+  "baseUrl": "https://apis.pocketuni.net",
+  "headers": {
+    "Origin": "https://class.pocketuni.net",
+    "Referer": "https://class.pocketuni.net/",
+    "Accept": "application/json, text/plain, */*"
+  },
+  "auth": {
+    "mode": "bearer",
+    "loginUrl": "https://class.pocketuni.net/#/login?schoolid=222766448640000",
+    "refreshScript": "scripts/hau-pu-login.mjs",
+    "sessionExpiredPatterns": [
+      "登录信息已过期",
+      "登录已过期",
+      "请先登录",
+      "未登录",
+      "Please Login",
+      "token失效",
+      "token已过期"
+    ]
+  },
+  "storage": {
+    "sessionFile": "data/hau-pu-session.json"
+  },
+  "vars": {
+    "puType": "0",
+    "year": "0"
+  },
+  "actions": {
+    "score_years": {
+      "method": "GET",
+      "path": "/apis/mapping/year-list",
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": "data.list",
+        "fields": {
+          "id": "id",
+          "name": "name"
+        }
+      }
+    },
+    "score_summary": {
+      "method": "GET",
+      "path": "/apis/credit/index",
+      "query": {
+        "puType": "{{puType}}",
+        "year": "{{year}}"
+      },
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": "data",
+        "fields": {
+          "total": "totalCredit",
+          "activity": "activityCredit",
+          "apply": "applyCredit",
+          "habit": "habitCredit",
+          "habitScore": "habitScore",
+          "basic": "basicCredit",
+          "append": "appendCredit"
+        }
+      }
+    },
+    "score_categories": {
+      "method": "GET",
+      "path": "/apis/credit/activity",
+      "query": {
+        "puType": "{{puType}}",
+        "year": "{{year}}"
+      },
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": "data.list",
+        "fields": {
+          "id": "ids[0]",
+          "name": "name",
+          "credit": "credit",
+          "isOther": "isOther"
+        }
+      }
+    },
+    "apply_categories": {
+      "method": "GET",
+      "path": "/apis/credit/apply",
+      "query": {
+        "puType": "{{puType}}",
+        "year": "{{year}}"
+      },
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": "data.list",
+        "fields": {
+          "id": "ids[0]",
+          "name": "name",
+          "credit": "credit",
+          "isOther": "isOther"
+        }
+      }
+    },
+    "my_activities_pending": {
+      "method": "POST",
+      "path": "/apis/activity/myList",
+      "contentType": "json",
+      "body": {
+        "page": 1,
+        "limit": 50,
+        "type": 1
+      },
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": "data.list",
+        "fields": {
+          "id": "id",
+          "name": "name",
+          "status": "status",
+          "credit": "credit",
+          "puAmount": "puAmount",
+          "activityStar": "activityStar",
+          "startTime": "startTime",
+          "endTime": "endTime",
+          "logo": "logo"
+        }
+      }
+    },
+    "my_activities_approved": {
+      "method": "POST",
+      "path": "/apis/activity/myList",
+      "contentType": "json",
+      "body": {
+        "page": 1,
+        "limit": 50,
+        "type": 2
+      },
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": "data.list",
+        "fields": {
+          "id": "id",
+          "name": "name",
+          "status": "status",
+          "credit": "credit",
+          "puAmount": "puAmount",
+          "activityStar": "activityStar",
+          "startTime": "startTime",
+          "endTime": "endTime",
+          "logo": "logo"
+        }
+      }
+    },
+    "my_activities_rejected": {
+      "method": "POST",
+      "path": "/apis/activity/myList",
+      "contentType": "json",
+      "body": {
+        "page": 1,
+        "limit": 50,
+        "type": 3
+      },
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": "data.list",
+        "fields": {
+          "id": "id",
+          "name": "name",
+          "status": "status",
+          "credit": "credit",
+          "puAmount": "puAmount",
+          "activityStar": "activityStar",
+          "startTime": "startTime",
+          "endTime": "endTime",
+          "logo": "logo"
+        }
+      }
+    },
+    "my_initiated_activities": {
+      "method": "POST",
+      "path": "/apis/myManageEvent/list",
+      "contentType": "json",
+      "body": {
+        "page": 1,
+        "limit": 50,
+        "type": 0
+      },
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": [
+          "message",
+          "msg"
+        ],
+        "itemsPath": "data.list",
+        "fields": {
+          "id": "id",
+          "name": "name",
+          "status": "status",
+          "credit": "credit",
+          "puAmount": "puAmount",
+          "activityStar": "activityStar",
+          "startTime": "startTime",
+          "endTime": "endTime",
+          "logo": "logo"
+        }
+      }
+    }
+  },
+  "defaults": {
+    "timeoutMs": 20000,
+    "intervalMs": 5000,
+    "concurrency": 2,
+    "jitterMs": 500
+  }
+}

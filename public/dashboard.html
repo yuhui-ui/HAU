@@ -1,0 +1,2048 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>淮安大学 · 校园数据面板</title>
+  <style>
+    :root {
+      --bg: #eef4fa;
+      --ink: #17324d;
+      --muted: #6b7f92;
+      --card: rgba(255, 255, 255, .9);
+      --line: #dde8f2;
+      --blue: #1f6feb;
+      --green: #0c9b6b;
+      --amber: #c97b00;
+      --red: #d64545;
+      --shadow: 0 14px 40px rgba(38, 79, 120, .09);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(900px 520px at 8% -10%, rgba(76, 154, 255, .18), transparent 60%),
+        radial-gradient(760px 460px at 100% 0%, rgba(12, 155, 107, .12), transparent 55%),
+        var(--bg);
+    }
+    .wrap { max-width: 1420px; margin: 0 auto; padding: 28px 22px 56px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 54px; height: 54px; border-radius: 17px;
+      display: grid; place-items: center;
+      color: #fff; font-weight: 800; letter-spacing: .5px;
+      background: linear-gradient(135deg, #195bd6, #55b7ff);
+      box-shadow: 0 10px 24px rgba(31, 111, 235, .28);
+    }
+    h1 { margin: 0; font-size: 24px; letter-spacing: .3px; }
+    .subtitle { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .live {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12px; color: var(--green); font-weight: 700;
+      background: rgba(12, 155, 107, .09); padding: 7px 11px; border-radius: 999px;
+    }
+    .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(12, 155, 107, .13); animation: pulse 2s infinite; }
+    button {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 12px; padding: 9px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(38, 79, 120, .06);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(38, 79, 120, .12); }
+    button:disabled { opacity: .65; cursor: wait; }
+    .refresh-icon { display: inline-block; margin-right: 3px; }
+    button.loading .refresh-icon { animation: spin .8s linear infinite; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .stat {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 17px 18px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+    }
+    .stat .label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat .value { margin-top: 8px; font-size: 26px; font-weight: 800; letter-spacing: .2px; }
+    .stat .hint { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .grid { display: grid; gap: 18px; margin-bottom: 18px; }
+    .two { grid-template-columns: 1.05fr .95fr; }
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      padding: 20px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+      min-width: 0; overflow: hidden;
+    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .panel-head h2 { margin: 0; font-size: 17px; }
+    .panel-head span { color: var(--muted); font-size: 12px; text-align: right; }
+    .pill {
+      display: inline-flex; align-items: center; white-space: nowrap;
+      border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700;
+      line-height: 1.2; background: #eef3f8; color: #64788a;
+    }
+    .pill.ok { background: #e7f8ef; color: var(--green); }
+    .pill.warn { background: #fff4df; color: var(--amber); }
+    .pill.bad { background: #fdeaea; color: var(--red); }
+    .pill.muted { background: #eef3f8; color: #64788a; }
+    .big-status {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 14px; margin-bottom: 12px; border-radius: 16px;
+      background: #f5f9fd; border: 1px solid #e4eef8;
+    }
+    .big-status .icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #fff; font-size: 19px; box-shadow: 0 4px 12px rgba(38, 79, 120, .08); }
+    .big-status .main { flex: 1; min-width: 0; }
+    .big-status .k { color: var(--muted); font-size: 11px; }
+    .big-status .v { margin-top: 3px; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .info-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+    .info-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .info-row .k { color: var(--muted); flex: none; }
+    .info-row .v { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fff6e6; color: #8a5b00; font-size: 12px; line-height: 1.5; }
+    .table-wrap { overflow: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 14px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 700; background: #f5f9fd; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .schedule-table { min-width: 1120px; }
+    .schedule-table th:first-child, .schedule-table td:first-child { position: sticky; left: 0; background: #fff; z-index: 2; min-width: 126px; font-weight: 700; }
+    .schedule-table th:first-child { z-index: 3; background: #f5f9fd; }
+    .course-cell { font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .course-cell.empty { color: #b9c7d6; }
+    .empty-state { padding: 26px 10px; text-align: center; color: var(--muted); line-height: 1.7; }
+    .grade-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .mini-stat { background: #f5f9fd; border-radius: 14px; padding: 12px 14px; }
+    .mini-stat .k { color: var(--muted); font-size: 11px; }
+    .mini-stat .v { margin-top: 5px; font-size: 20px; font-weight: 800; }
+    .grade-table-wrap { max-height: 430px; }
+    .account-panel { margin-bottom: 18px; }
+    .account-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(320px, 1.2fr); gap: 14px; align-items: center; }
+    .account-current { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #f5f9fd; min-height: 64px; }
+    .account-avatar { width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, #195bd6, #55b7ff); color: #fff; display: grid; place-items: center; font-weight: 800; flex: none; }
+    .account-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .account-form input { flex: 1 1 150px; min-width: 0; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 11px 12px; font-size: 13px; color: var(--ink); outline: none; }
+    .account-form input:focus { border-color: #8bbcf5; box-shadow: 0 0 0 3px rgba(31, 111, 235, .10); }
+    .account-form button { border: 0; background: linear-gradient(135deg, #1f6feb, #3c98f5); color: #fff; box-shadow: 0 8px 18px rgba(31, 111, 235, .22); }
+    .evo-checkbox { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; color: var(--muted); font-size: 12px; }
+    .evo-checkbox input[type="checkbox"] { flex: none; width: auto; padding: 0; margin: 0; border: 0; box-shadow: none; }
+    .saved-accounts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .account-chip { border: 1px solid #dce8f4; background: #f7fbff; color: var(--ink); padding: 7px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; box-shadow: none; }
+    .account-chip span { color: var(--muted); font-weight: 400; margin-left: 4px; }
+    .account-chip.active { border-color: #bfe6d5; background: #ecf9f2; color: #0c7a55; }
+    .account-chip:disabled { opacity: 1; cursor: default; }
+    .account-message { margin-top: 8px; min-height: 18px; }
+    .account-message.ok { color: var(--green); }
+    .account-message.bad { color: var(--red); }
+    .exam-list { display: flex; flex-direction: column; gap: 10px; }
+    .exam-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 15px; background: #f8fbff; border: 1px solid #e4eef8; }
+    .exam-date { flex: none; width: 66px; text-align: center; padding: 8px 6px; border-radius: 12px; background: #fff; box-shadow: 0 4px 12px rgba(38, 79, 120, .06); }
+    .exam-date strong { display: block; font-size: 12px; }
+    .exam-date span { display: block; margin-top: 4px; font-size: 10px; color: var(--muted); line-height: 1.35; }
+    .exam-main { flex: 1; min-width: 0; }
+    .exam-main strong { font-size: 14px; }
+    .exam-meta { margin-top: 4px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .exam-when { flex: none; }
+    .credit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .credit-card { background: #f5f9fd; border-radius: 14px; padding: 12px; }
+    .credit-card .k { color: var(--muted); font-size: 11px; }
+    .credit-card .value { margin-top: 5px; font-size: 22px; font-weight: 800; }
+    .credit-card .sub { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .credit-card.innovation { background: #eef8ff; border: 1px solid #d6eaff; }
+    .credit-card.total { background: #f2fbf6; border: 1px solid #d6efdf; }
+    .credit-note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f8fbff; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .pu-section-label { margin: 12px 0 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .pu-category-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pu-category { background: #f5f9fd; border: 1px solid #e5eef7; border-radius: 999px; padding: 6px 9px; font-size: 12px; color: var(--ink); }
+    .pu-category b { color: var(--blue); margin-left: 4px; }
+    .pu-activity-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .pu-activity-stat { background: #f5f9fd; border-radius: 12px; padding: 9px 8px; text-align: center; }
+    .pu-activity-stat .k { color: var(--muted); font-size: 11px; }
+    .pu-activity-stat .v { margin-top: 3px; font-size: 18px; font-weight: 800; }
+    .pu-activity-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow: auto; }
+    .pu-activity-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border: 1px solid #e4eef8; border-radius: 12px; background: #fbfdff; }
+    .pu-activity-item .main { flex: 1; min-width: 0; }
+    .pu-activity-item .name { font-size: 13px; font-weight: 700; }
+    .pu-activity-item .meta { margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .pu-activity-item .side { flex: none; text-align: right; }
+    .pu-empty { padding: 20px 8px; text-align: center; color: var(--muted); font-size: 13px; }
+    .xxt-login-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .xxt-qr-box { display: flex; align-items: center; gap: 18px; margin-top: 14px; padding: 14px; border: 1px solid #e4eef8; border-radius: 16px; background: #fbfdff; }
+    .xxt-qr-box img { width: 180px; height: 180px; object-fit: contain; background: #fff; border-radius: 12px; border: 1px solid #e4eef8; }
+    .xxt-qr-message { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .xxt-preview { max-height: 360px; overflow: auto; white-space: pre-wrap; background: #fbfdff; border: 1px solid #e4eef8; border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.6; color: var(--ink); }
+    .xxt-course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .xxt-course-card { display: block; padding: 12px 14px; border: 1px solid #e4eef8; border-radius: 14px; background: #fbfdff; text-decoration: none; color: var(--ink); transition: border-color .15s ease, box-shadow .15s ease; }
+    .xxt-course-card:hover { border-color: #b9d8f7; box-shadow: 0 6px 16px rgba(38, 79, 120, .08); }
+    .xxt-course-name { font-size: 13px; font-weight: 700; line-height: 1.45; margin-bottom: 4px; }
+    .xxt-section { margin-top: 14px; }
+    .xxt-section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .xxt-section-head h3 { margin: 0; font-size: 14px; }
+    .xxt-section-head span { color: var(--muted); font-size: 12px; }
+    .xxt-alert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+    .xxt-alert-card { padding: 12px 14px; border: 1px solid #e4eef8; border-radius: 14px; background: #fbfdff; }
+    .xxt-alert-card.work { border-left: 4px solid #f0a23b; }
+    .xxt-alert-card.exam { border-left: 4px solid #1f6feb; }
+    .xxt-alert-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .xxt-alert-head a { font-size: 13px; font-weight: 700; color: var(--ink); text-decoration: none; }
+    .xxt-alert-head a:hover { color: var(--blue); }
+    .xxt-badge { flex: none; border-radius: 999px; padding: 3px 8px; font-size: 11px; background: #eaf3ff; color: var(--blue); }
+    .xxt-badge.warn { background: #fff3e3; color: #a35a00; }
+    .xxt-alert-items { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .xxt-alert-item { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; line-height: 1.5; }
+    .xxt-alert-item .muted { flex: none; font-size: 11px; }
+    .xxt-empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
+    .xxt-other-box { margin-top: 16px; padding-top: 14px; border-top: 1px solid #e4eef8; }
+    .xxt-other-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .xxt-other-head h3 { margin: 0; font-size: 14px; }
+    .xxt-other-head span { color: var(--muted); font-size: 12px; }
+    #xxtOtherSearch { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; outline: none; }
+    #xxtOtherSearch:focus { border-color: #8bbcf5; box-shadow: 0 0 0 3px rgba(31, 111, 235, .10); }
+    .xxt-other-list { margin-top: 8px; max-height: 240px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+    .xxt-other-item { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #eef4fb; border-radius: 10px; background: #fbfdff; text-decoration: none; color: var(--ink); }
+    .xxt-other-item:hover { border-color: #b9d8f7; }
+    .xxt-other-name { font-size: 12px; font-weight: 600; }
+    .evo-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .evo-toolbar label { font-size: 12px; color: var(--muted); }
+    .evo-toolbar input[type="date"] { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; color: var(--ink); background: #fff; outline: none; }
+    .evo-toolbar input[type="date"]:focus { border-color: #8bbcf5; box-shadow: 0 0 0 3px rgba(31, 111, 235, .10); }
+    .evo-toolbar button { border: 1px solid #dce8f4; background: #f7fbff; color: var(--ink); box-shadow: none; padding: 8px 12px; border-radius: 10px; font-size: 12px; }
+    .evo-toolbar button:hover { border-color: #b9d8f7; }
+    .evo-record-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow: auto; }
+    .evo-record { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border: 1px solid #e4eef8; border-radius: 13px; background: #fbfdff; }
+    .evo-record-main { min-width: 0; }
+    .evo-record-time { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .evo-record-channel { margin-top: 3px; font-size: 12px; color: var(--muted); }
+    .evo-record-side { display: flex; align-items: center; gap: 10px; flex: none; }
+    .evo-record-temp { font-size: 11px; color: var(--muted); }
+    .evo-direction { border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 600; }
+    .evo-direction.in { background: #eaf3ff; color: var(--blue); }
+    .evo-direction.out { background: #fff3e3; color: #a35a00; }
+    .evo-direction.unknown { background: #f1f5f9; color: var(--muted); }
+    .evo-leave-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .evo-leave-form select, .evo-leave-form input, .evo-leave-form textarea { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 11px; padding: 9px 10px; font-size: 13px; color: var(--ink); outline: none; box-sizing: border-box; }
+    .evo-leave-form select:focus, .evo-leave-form input:focus, .evo-leave-form textarea:focus { border-color: #8bbcf5; box-shadow: 0 0 0 3px rgba(31, 111, 235, .10); }
+    .evo-leave-form textarea { resize: vertical; min-height: 58px; }
+    .evo-leave-reason { grid-column: 1 / -1; }
+    .evo-leave-actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .evo-leave-actions button { border: 0; background: linear-gradient(135deg, #1f6feb, #3c98f5); color: #fff; box-shadow: none; padding: 9px 13px; border-radius: 10px; font-size: 12px; }
+    .evo-leave-actions button.secondary { border: 1px solid #dce8f4; background: #f7fbff; color: var(--ink); }
+    .evo-leave-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow: auto; }
+    .evo-leave-item { border: 1px solid #e4eef8; border-radius: 13px; background: #fbfdff; padding: 11px 13px; }
+    .evo-leave-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .evo-leave-type { font-size: 13px; font-weight: 700; }
+    .evo-leave-status { flex: none; border-radius: 999px; padding: 3px 8px; font-size: 11px; background: #eaf3ff; color: var(--blue); }
+    .evo-leave-status.ok { background: #e9f8f0; color: var(--green); }
+    .evo-leave-status.bad { background: #fff0ed; color: var(--red); }
+    .evo-leave-status.warn { background: #fff3e3; color: #a35a00; }
+    .evo-leave-meta { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .evo-leave-reason-text { margin-top: 6px; color: var(--ink); font-size: 12px; line-height: 1.6; word-break: break-word; }
+    .evo-leave-cancel { margin-top: 8px; border: 1px solid #f0c5bd; background: #fff8f6; color: var(--red); border-radius: 9px; padding: 6px 10px; font-size: 11px; }
+    .evo-leave-detail-btn { margin-top: 8px; border: 1px solid #dce8f4; background: #f7fbff; color: var(--ink); border-radius: 9px; padding: 6px 10px; font-size: 11px; }
+    .evo-leave-photo-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .evo-leave-photo { position: relative; width: 72px; height: 72px; border: 1px solid #e4eef8; border-radius: 10px; overflow: hidden; background: #f8fbff; }
+    .evo-leave-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .evo-leave-photo button { position: absolute; top: 2px; right: 2px; border: 0; background: rgba(0,0,0,.55); color: #fff; border-radius: 999px; width: 18px; height: 18px; line-height: 1; padding: 0; font-size: 12px; }
+    .evo-leave-detail { margin-bottom: 14px; padding: 14px; border: 1px solid #e4eef8; border-radius: 14px; background: #fbfdff; }
+    .evo-leave-detail h3 { margin: 0 0 8px; font-size: 14px; }
+    .evo-leave-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; font-size: 12px; color: var(--muted); }
+    .evo-leave-detail-grid strong { color: var(--ink); }
+    .evo-leave-detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .evo-leave-detail-actions button { border: 0; background: linear-gradient(135deg, #1f6feb, #3c98f5); color: #fff; box-shadow: none; padding: 8px 12px; border-radius: 10px; font-size: 12px; }
+    .evo-leave-detail-actions button.secondary { border: 1px solid #dce8f4; background: #f7fbff; color: var(--ink); }
+    .evo-leave-detail-actions button.danger { background: linear-gradient(135deg, #d9534f, #ef6f6a); }
+    .error { background: #fff4e5; border: 1px solid #f2d4a6; color: #875600; padding: 12px 14px; border-radius: 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.5; }
+    .hidden { display: none !important; }
+    .footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 26px; line-height: 1.7; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 1050px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two { grid-template-columns: 1fr; }
+      .account-grid { grid-template-columns: 1fr; }
+      .credit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .evo-leave-form { grid-template-columns: 1fr; }
+      .evo-leave-detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .wrap { padding: 18px 14px 40px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      h1 { font-size: 21px; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .stat { padding: 14px; }
+      .stat .value { font-size: 22px; }
+      .panel { padding: 16px; }
+      .grade-summary { grid-template-columns: 1fr; }
+      .credit-grid { grid-template-columns: 1fr 1fr; }
+      .pu-activity-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .xxt-qr-box { flex-direction: column; align-items: flex-start; }
+      .account-form { flex-direction: column; }
+      .account-form input, .account-form button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">HAU</div>
+        <div>
+          <h1>校园数据面板</h1>
+          <p class="subtitle" id="subtitle">正在读取账号信息…</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="live"><i></i>实时</span>
+        <button id="refreshBtn" type="button"><span class="refresh-icon">↻</span> 刷新</button>
+      </div>
+    </header>
+
+    <div id="errorBox" class="error hidden"></div>
+    <section class="stats" id="stats"></section>
+
+    <section class="panel account-panel" id="accountPanel">
+      <div class="panel-head">
+        <h2>账号</h2>
+        <span id="accountBadge"></span>
+      </div>
+      <div class="account-grid">
+        <div class="account-current" id="accountCurrent"></div>
+        <form class="account-form" id="accountForm">
+          <input id="accountUser" name="username" autocomplete="username" placeholder="学号" inputmode="numeric">
+          <input id="accountPass" name="password" type="password" autocomplete="current-password" placeholder="CAS 密码">
+          <button type="submit" id="accountLoginBtn">登录并切换</button>
+        </form>
+      </div>
+      <div class="saved-accounts" id="savedAccounts"></div>
+      <div class="account-message small" id="accountMessage"></div>
+    </section>
+
+    <section class="panel account-panel" id="puAccountPanel">
+      <div class="panel-head">
+        <h2>PU校园账号</h2>
+        <span id="puAccountBadge"></span>
+      </div>
+      <div class="account-grid">
+        <div class="account-current" id="puAccountCurrent"></div>
+        <form class="account-form" id="puAccountForm">
+          <input id="puUser" name="pu-username" autocomplete="username" placeholder="PU账号 / 学号">
+          <input id="puPass" name="pu-password" type="password" autocomplete="current-password" placeholder="PU密码">
+          <button type="submit" id="puLoginBtn">登录 PU</button>
+        </form>
+      </div>
+      <div class="account-message small" id="puAccountMessage"></div>
+    </section>
+
+    <section class="panel account-panel" id="xxtAccountPanel">
+      <div class="panel-head">
+        <h2>学习通账号</h2>
+        <span id="xxtAccountBadge"></span>
+      </div>
+      <div class="account-grid">
+        <div class="account-current" id="xxtAccountCurrent"></div>
+        <div class="xxt-login-actions">
+          <button type="button" id="xxtLoginBtn">生成登录二维码</button>
+          <button type="button" id="xxtLogoutBtn" class="hidden">退出学习通</button>
+          <button type="button" id="xxtRefreshBtn" class="hidden">刷新课程状态</button>
+          <a class="small" href="https://i.chaoxing.com/" target="_blank" rel="noreferrer">打开学习通</a>
+        </div>
+      </div>
+      <div class="xxt-qr-box hidden" id="xxtQrBox">
+        <img id="xxtQrImage" alt="学习通登录二维码">
+        <div class="xxt-qr-message" id="xxtQrMessage"></div>
+      </div>
+      <div class="account-message small" id="xxtAccountMessage"></div>
+    </section>
+
+    <section class="panel account-panel" id="evoAccountPanel">
+      <div class="panel-head">
+        <h2>门禁账号</h2>
+        <span id="evoAccountBadge"></span>
+      </div>
+      <div class="account-grid">
+        <div class="account-current" id="evoAccountCurrent"></div>
+        <form class="account-form" id="evoAccountForm">
+          <input id="evoServer" name="evo-server" autocomplete="off" placeholder="服务器 IP/域名（支持 http:// 或 https://）">
+          <input id="evoPort" name="evo-port" inputmode="numeric" placeholder="端口">
+          <input id="evoUser" name="evo-username" autocomplete="username" placeholder="账号/学号/手机号">
+          <input id="evoPass" name="evo-password" type="password" autocomplete="current-password" placeholder="密码">
+          <label class="evo-checkbox"><input type="checkbox" id="evoInsecureTls"> 忽略 HTTPS 证书错误（学校自签证书时勾选）</label>
+          <button type="submit" id="evoLoginBtn">登录门禁</button>
+          <button type="button" id="evoLogoutBtn" class="hidden">退出</button>
+        </form>
+      </div>
+      <div class="account-message small" id="evoAccountMessage"></div>
+    </section>
+
+    <section class="grid two">
+      <article class="panel" id="morningPanel"></article>
+      <article class="panel" id="exercisePanel"></article>
+    </section>
+
+    <section class="panel" id="schedulePanel" style="margin-bottom:18px"></section>
+
+    <section class="grid two">
+      <article class="panel" id="examsPanel"></article>
+      <article class="panel" id="creditPanel"></article>
+    </section>
+
+    <section class="grid two">
+      <article class="panel" id="puScorePanel"></article>
+      <article class="panel" id="puActivityPanel"></article>
+    </section>
+
+    <section class="panel" id="xxtPanel" style="margin-bottom:18px"></section>
+
+    <section class="panel" id="evoPanel" style="margin-bottom:18px">
+      <div class="panel-head">
+        <h2>门禁通行</h2>
+        <span id="evoPanelBadge"></span>
+      </div>
+      <div class="evo-toolbar">
+        <label for="evoDate">日期</label>
+        <input type="date" id="evoDate">
+        <button type="button" id="evoRefreshBtn">刷新通行记录</button>
+      </div>
+      <div id="evoRecordList"></div>
+    </section>
+
+    <section class="panel" id="evoLeavePanel" style="margin-bottom:18px">
+      <div class="panel-head">
+        <h2>门禁请假</h2>
+        <span id="evoLeaveBadge"></span>
+      </div>
+      <div class="evo-leave-form" id="evoLeaveForm">
+        <select id="evoLeaveType">
+          <option value="">请先登录门禁并加载请假类型</option>
+        </select>
+        <input type="datetime-local" id="evoLeaveStart" aria-label="请假开始时间">
+        <input type="datetime-local" id="evoLeaveEnd" aria-label="请假结束时间">
+        <textarea id="evoLeaveReason" class="evo-leave-reason" rows="2" placeholder="请假原因"></textarea>
+        <div class="evo-leave-reason">
+          <label class="small muted" for="evoLeavePhotoInput">请假照片（可选，最多 9 张）</label>
+          <input type="file" id="evoLeavePhotoInput" accept="image/*" multiple>
+          <div id="evoLeavePhotoList" class="evo-leave-photo-list"></div>
+        </div>
+        <div class="evo-leave-actions">
+          <button type="button" id="evoLeaveSubmit">提交请假</button>
+          <button type="button" id="evoLeaveCancelEdit" class="secondary hidden">取消修改</button>
+          <button type="button" id="evoLeaveReload" class="secondary">刷新记录</button>
+          <select id="evoLeaveQueryFlag" style="max-width: 150px">
+            <option value="1">我的请假</option>
+            <option value="2">已处理</option>
+          </select>
+        </div>
+      </div>
+      <div class="account-message small" id="evoLeaveMessage"></div>
+      <div id="evoLeaveDetail" class="evo-leave-detail hidden"></div>
+      <div id="evoLeaveList"></div>
+    </section>
+
+    <section class="grid two">
+      <article class="panel" id="selectedPanel"></article>
+      <article class="panel" id="selectionPanel"></article>
+    </section>
+
+    <section class="panel" id="gradesPanel" style="margin-bottom:18px"></section>
+
+    <div class="footer" id="footer">自动刷新 15 秒 · 数据缓存 1 分钟 · 教务 / 晨跑 / PU / 学习通 / 门禁</div>
+  </main>
+
+  <script>
+    const REFRESH_MS = 15000;
+    const $ = (id) => document.getElementById(id);
+    const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ESC[char]);
+    const shorten = (value, max = 90) => {
+      const text = String(value ?? "").replace(/\s+/g, " ").trim();
+      return text.length > max ? text.slice(0, max) + "…" : text;
+    };
+    const numOr = (value, fallback = "--") =>
+      value === null || value === undefined || value === "" ? fallback : value;
+    const pill = (text, tone = "muted") => `<span class="pill ${tone}">${esc(text)}</span>`;
+    const stat = (label, value, hint) => `
+      <div class="stat">
+        <div class="label">${esc(label)}</div>
+        <div class="value">${esc(value)}</div>
+        <div class="hint">${esc(hint)}</div>
+      </div>`;
+    const fmtCredit = (value) => Number(value || 0).toFixed(1);
+
+    function examStartDate(time) {
+      const match = String(time || "").match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+      if (!match) return null;
+      return new Date(
+        Number(match[1]),
+        Number(match[2]) - 1,
+        Number(match[3]),
+        Number(match[4]),
+        Number(match[5])
+      );
+    }
+
+    function examRelative(time) {
+      const start = examStartDate(time);
+      if (!start) return "";
+      const diff = Math.ceil((start.getTime() - Date.now()) / 86400000);
+      if (diff < 0) return "已结束";
+      if (diff === 0) return "今天";
+      if (diff === 1) return "明天";
+      return `${diff} 天后`;
+    }
+
+    function renderExams(data) {
+      const exams = data.academics?.exams || [];
+      const term = data.academics?.examTerm || "";
+      let html = `<div class="panel-head"><h2>考试安排</h2><span>${esc(term || "本学期")}</span></div>`;
+      if (!exams.length) {
+        html += `<div class="empty-state">暂无考试安排</div>`;
+        $("examsPanel").innerHTML = html;
+        return;
+      }
+      html += `<div class="exam-list">`;
+      for (const exam of exams) {
+        const parts = String(exam.time || "").split(/\s+/);
+        const date = parts[0] || "";
+        const range = parts[1] || "";
+        const relative = examRelative(exam.time);
+        html += `<div class="exam-item">
+          <div class="exam-date"><strong>${esc(date.slice(5) || "待定")}</strong><span>${esc(range)}</span></div>
+          <div class="exam-main">
+            <strong>${esc(exam.name || "未命名考试")}</strong>
+            <div class="exam-meta">${esc(exam.room || "考场待定")}${exam.seat ? ` · 座位 ${esc(exam.seat)}` : ""}${exam.teacher ? ` · ${esc(exam.teacher)}` : ""}</div>
+            <div class="small muted">${esc(exam.id || "")}${exam.session ? ` · ${esc(exam.session)}` : ""}</div>
+          </div>
+          <div class="exam-when">${relative ? pill(relative, relative === "已结束" ? "muted" : "warn") : ""}</div>
+        </div>`;
+      }
+      html += `</div>`;
+      $("examsPanel").innerHTML = html;
+    }
+
+    function renderCredits(data) {
+      const summary = data.academics?.creditSummary || {
+        electives: [],
+        totalElectiveCredits: 0,
+        innovationCredits: 0,
+        innovationItems: []
+      };
+      const cards = [
+        `<div class="credit-card innovation"><div class="k">创新学分</div><div class="value">${fmtCredit(summary.innovationCredits)}</div><div class="sub">${(summary.innovationItems || []).length} 项</div></div>`
+      ];
+      for (const item of summary.electives || []) {
+        cards.push(`<div class="credit-card"><div class="k">${esc(item.label)}</div><div class="value">${fmtCredit(item.credits)}</div><div class="sub">${item.courses} 门</div></div>`);
+      }
+      cards.push(`<div class="credit-card total"><div class="k">公共选修合计</div><div class="value">${fmtCredit(summary.totalElectiveCredits)}</div><div class="sub">按已出成绩统计</div></div>`);
+      let html = `<div class="panel-head"><h2>学分概览</h2><span>创新学分 / 公共选修类别</span></div>`;
+      html += `<div class="credit-grid">${cards.join("")}</div>`;
+      if ((summary.innovationItems || []).length) {
+        html += `<div class="credit-note"><strong>创新学分明细：</strong>${summary.innovationItems.map((item) => `${esc(item.projectName)}（${esc(item.creditType)}，${fmtCredit(item.credits)} 学分）`).join("；")}</div>`;
+      }
+      $("creditPanel").innerHTML = html;
+    }
+
+    function setAccountMessage(text, tone = "") {
+      const element = $("accountMessage");
+      element.textContent = text || "";
+      element.className = "account-message small" + (tone ? ` ${tone}` : "");
+    }
+
+    function renderAccounts(info) {
+      const current = info?.current || {};
+      const accounts = info?.accounts || [];
+      $("accountBadge").innerHTML = current.username ? pill("已登录", "ok") : pill("未登录", "warn");
+      $("accountCurrent").innerHTML = `
+        <div class="account-avatar">${esc((current.name || "?").slice(0, 1))}</div>
+        <div>
+          <strong>${esc(current.name || "未登录")}</strong>
+          <div class="small muted">${current.username ? `学号 ${esc(current.username)}${current.className ? ` · ${esc(current.className)}` : ""}` : "在右侧输入学号和 CAS 密码"}</div>
+        </div>`;
+      $("savedAccounts").innerHTML = accounts.length
+        ? `<span class="small muted">已保存：</span>` +
+          accounts
+            .map(
+              (account) =>
+                `<button type="button" class="account-chip ${account.active ? "active" : ""}" data-user="${esc(account.username)}" ${account.active ? "disabled" : ""}>${esc(account.name || account.username)}<span>${esc(account.username)}</span></button>`
+            )
+            .join("")
+        : `<span class="small muted">这台电脑还没有保存任何账号。</span>`;
+    }
+
+    function setPuAccountMessage(text, tone = "") {
+      const element = $("puAccountMessage");
+      element.textContent = text || "";
+      element.className = "account-message small" + (tone ? ` ${tone}` : "");
+    }
+
+    function renderPuAccount(status) {
+      const loggedIn = Boolean(status?.loggedIn && status?.user);
+      const user = status?.user || {};
+      const name = user.name || user.username || (loggedIn ? "PU 已登录" : "未登录");
+      const meta = [
+        user.username ? `账号 ${user.username}` : "",
+        user.className,
+        user.schoolName
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      $("puAccountBadge").innerHTML = loggedIn ? pill("已登录", "ok") : pill("未登录", "warn");
+      $("puAccountCurrent").innerHTML = `
+        <div class="account-avatar">${esc(name.slice(0, 1))}</div>
+        <div>
+          <strong>${esc(name)}</strong>
+          <div class="small muted">${esc(meta || "在右侧输入 PU 账号和密码")}</div>
+        </div>`;
+    }
+
+    const puNumber = (value) => Number(value || 0).toFixed(2);
+
+    function renderPuScore(data) {
+      const pu = data.pu || {};
+      const score = pu.score || {};
+      let html = `<div class="panel-head"><h2>PU成绩</h2><span>${pu.loggedIn ? "第二课堂成绩" : "未登录"}</span></div>`;
+      if (!pu.loggedIn) {
+        html += `<div class="empty-state">先在 PU 账号区登录</div>`;
+        $("puScorePanel").innerHTML = html;
+        return;
+      }
+      html += `<div class="credit-grid">
+        <div class="credit-card"><div class="k">总成绩</div><div class="value">${puNumber(score.total)}</div><div class="sub">PU 总学分 / 积分</div></div>
+        <div class="credit-card"><div class="k">活动类</div><div class="value">${puNumber(score.activity)}</div><div class="sub">活动学分</div></div>
+        <div class="credit-card"><div class="k">成果类</div><div class="value">${puNumber(score.apply)}</div><div class="sub">成果认定</div></div>
+        <div class="credit-card"><div class="k">行为习惯积分</div><div class="value">${puNumber(score.habitScore)}</div><div class="sub">习惯积分</div></div>
+        <div class="credit-card"><div class="k">行为习惯学分</div><div class="value">${puNumber(score.habit)}</div><div class="sub">习惯学分</div></div>
+      </div>`;
+      const categories = (list) =>
+        list?.length
+          ? `<div class="pu-category-list">${list.map((item) => `<span class="pu-category">${esc(item.name)}<b>${puNumber(item.credit)}</b></span>`).join("")}</div>`
+          : `<div class="small muted">暂无分类明细</div>`;
+      html += `<div class="pu-section-label">活动类分类</div>${categories(score.activityCategories || [])}`;
+      html += `<div class="pu-section-label">成果类分类</div>${categories(score.applyCategories || [])}`;
+      $("puScorePanel").innerHTML = html;
+    }
+
+    const PU_STATUS = {
+      "-1": "驳回修改",
+      0: "待初审",
+      1: "待终审",
+      21: "未开始",
+      22: "进行中",
+      23: "已结束",
+      3: "完结待审核",
+      4: "完结被驳回",
+      5: "已完结"
+    };
+
+    function puStatusTone(status) {
+      if (status === 22 || status === 5) return "ok";
+      if (status === 23) return "muted";
+      if (status === -1 || status === 4) return "bad";
+      return "warn";
+    }
+
+    function renderPuActivity(data) {
+      const pu = data.pu || {};
+      const activities = pu.activities || {};
+      const pending = activities.pending || [];
+      const approved = activities.approved || [];
+      const rejected = activities.rejected || [];
+      const initiated = activities.initiated || [];
+      let html = `<div class="panel-head"><h2>PU活动监测</h2><span>${pu.loggedIn ? "我参与的 / 我发起的" : "未登录"}</span></div>`;
+      if (!pu.loggedIn) {
+        html += `<div class="empty-state">先在 PU 账号区登录</div>`;
+        $("puActivityPanel").innerHTML = html;
+        return;
+      }
+      html += `<div class="pu-activity-stats">
+        <div class="pu-activity-stat"><div class="k">待审核</div><div class="v">${pending.length}</div></div>
+        <div class="pu-activity-stat"><div class="k">已通过</div><div class="v">${approved.length}</div></div>
+        <div class="pu-activity-stat"><div class="k">未通过</div><div class="v">${rejected.length}</div></div>
+        <div class="pu-activity-stat"><div class="k">我发起的</div><div class="v">${initiated.length}</div></div>
+      </div>`;
+      const itemHtml = (item, label, tone) => `
+        <div class="pu-activity-item">
+          <div class="main">
+            <div class="name">${esc(item.name || "未命名活动")}</div>
+            <div class="meta">${esc(item.startTime || "")}${item.endTime ? ` ~ ${esc(item.endTime)}` : ""} · 学分 ${esc(numOr(item.credit))}</div>
+          </div>
+          <div class="side">${pill(label, tone)}</div>
+        </div>`;
+      const participated = [
+        ...pending.map((item) => ({ item, label: "待审核", tone: "warn" })),
+        ...approved.map((item) => ({ item, label: "已通过", tone: "ok" })),
+        ...rejected.map((item) => ({ item, label: "未通过", tone: "bad" }))
+      ];
+      html += `<div class="pu-section-label">我参与的</div>`;
+      html += participated.length
+        ? `<div class="pu-activity-list">${participated.map(({ item, label, tone }) => itemHtml(item, label, tone)).join("")}</div>`
+        : `<div class="pu-empty">暂无我参与的活动</div>`;
+      html += `<div class="pu-section-label">我发起的</div>`;
+      html += initiated.length
+        ? `<div class="pu-activity-list">${initiated.map((item) => itemHtml(item, PU_STATUS[item.status] || String(item.status || "未知"), puStatusTone(Number(item.status)))).join("")}</div>`
+        : `<div class="pu-empty">暂无我发起的活动</div>`;
+      $("puActivityPanel").innerHTML = html;
+    }
+
+    function setXxtAccountMessage(text, tone = "") {
+      const element = $("xxtAccountMessage");
+      element.textContent = text || "";
+      element.className = "account-message small" + (tone ? ` ${tone}` : "");
+    }
+
+    function renderXxtAccount(status) {
+      const loggedIn = Boolean(status?.loggedIn);
+      const user = status?.user || {};
+      const name = user.name || user.uid || (loggedIn ? "学习通已登录" : "未登录");
+      const meta = [
+        user.uid ? `UID ${user.uid}` : "",
+        status?.savedAt
+          ? new Date(status.savedAt).toLocaleString("zh-CN", { hour12: false })
+          : ""
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      $("xxtAccountBadge").innerHTML = loggedIn ? pill("已登录", "ok") : pill("未登录", "warn");
+      $("xxtAccountCurrent").innerHTML = `
+        <div class="account-avatar">${esc(name.slice(0, 1))}</div>
+        <div>
+          <strong>${esc(name)}</strong>
+          <div class="small muted">${esc(meta || "点击右侧按钮生成学习通登录二维码")}</div>
+        </div>`;
+      $("xxtLogoutBtn").classList.toggle("hidden", !loggedIn);
+      $("xxtRefreshBtn").classList.toggle("hidden", !loggedIn);
+      $("xxtLoginBtn").textContent = loggedIn ? "重新扫码" : "生成登录二维码";
+    }
+
+    function setEvoAccountMessage(text, tone = "") {
+      const element = $("evoAccountMessage");
+      element.textContent = text || "";
+      element.className = "account-message small" + (tone ? ` ${tone}` : "");
+    }
+
+    function localDateString() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+        now.getDate()
+      ).padStart(2, "0")}`;
+    }
+
+    function renderEvoAccount(status) {
+      const loggedIn = Boolean(status?.loggedIn);
+      const user = status?.user || {};
+      const name = user.name || user.code || (loggedIn ? "门禁已登录" : "未登录");
+      const meta = [
+        user.code ? `编号 ${user.code}` : "",
+        user.personId ? `人员ID ${user.personId}` : "",
+        status?.server || "",
+        status?.savedAt
+          ? new Date(status.savedAt).toLocaleString("zh-CN", { hour12: false })
+          : ""
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      $("evoAccountBadge").innerHTML = loggedIn ? pill("已登录", "ok") : pill("未登录", "warn");
+      $("evoAccountCurrent").innerHTML = `
+        <div class="account-avatar">${esc(name.slice(0, 1))}</div>
+        <div>
+          <strong>${esc(name)}</strong>
+          <div class="small muted">${esc(meta || "服务器地址在门禁 App 登录页；自签证书勾选忽略 HTTPS 证书错误")}</div>
+        </div>`;
+      $("evoLogoutBtn").classList.toggle("hidden", !loggedIn);
+      if (loggedIn && status?.insecureTls) $("evoInsecureTls").checked = true;
+      evoCurrentPersonId = loggedIn
+        ? String(status?.personId || user.personId || "")
+        : "";
+      evoCurrentPersonType = loggedIn
+        ? String(status?.nowPersonType || user.nowPersonType || user.personType || "")
+        : "";
+    }
+
+    function renderEvoRecords(data) {
+      const list = $("evoRecordList");
+      if (!data?.loggedIn) {
+        $("evoPanelBadge").textContent = "未登录";
+        list.innerHTML = `<div class="empty-state">先在上方「门禁通行」区登录</div>`;
+        return;
+      }
+      const records = data.records || [];
+      const errors = Array.isArray(data.errors) ? data.errors : [];
+      const errorHtml = errors.length
+        ? `<div class="error">部分通行接口失败：${esc(
+            errors.map((item) => `${item.source}: ${item.message}`).join("; ")
+          )}</div>`
+        : "";
+      $("evoPanelBadge").textContent = `${data.date || ""} · ${records.length} 条`;
+      if (!records.length) {
+        list.innerHTML = `${errorHtml}<div class="empty-state">当天暂无通行记录</div>`;
+        return;
+      }
+      list.innerHTML = `${errorHtml}
+        <div class="evo-record-list">
+          ${records
+            .map((record) => {
+              const direction = record.direction || "通行";
+              const tone =
+                direction === "进入" ? "in" : direction === "离开" ? "out" : "unknown";
+              const temp =
+                record.temperature === null || record.temperature === undefined
+                  ? ""
+                  : `体温 ${esc(record.temperature)}℃`;
+              return `<div class="evo-record">
+                <div class="evo-record-main">
+                  <div class="evo-record-time">${esc(record.time || "时间未知")}</div>
+                  <div class="evo-record-channel">${esc(record.channel || "未知通道")}</div>
+                </div>
+                <div class="evo-record-side">
+                  ${temp ? `<span class="evo-record-temp">${temp}</span>` : ""}
+                  <span class="evo-direction ${tone}">${esc(direction)}</span>
+                </div>
+              </div>`;
+            })
+            .join("")}
+        </div>`;
+    }
+
+    let evoRecordsLoading = false;
+    let evoLogging = false;
+
+    async function loadEvoRecords(force = false) {
+      if (evoRecordsLoading) return;
+      evoRecordsLoading = true;
+      const button = $("evoRefreshBtn");
+      if (button) button.disabled = true;
+      try {
+        const date = $("evoDate").value || localDateString();
+        if (!$("evoDate").value) $("evoDate").value = date;
+        const response = await fetch(`/api/evo/records?date=${encodeURIComponent(date)}`, {
+          cache: "no-store"
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        renderEvoRecords(data);
+        if (force) setEvoAccountMessage("门禁通行记录已刷新", "ok");
+      } catch (error) {
+        $("evoPanelBadge").textContent = "加载失败";
+        $("evoRecordList").innerHTML = `<div class="error">门禁通行记录加载失败：${esc(
+          error.message
+        )}</div>`;
+        setEvoAccountMessage("门禁通行记录加载失败：" + error.message, "bad");
+      } finally {
+        evoRecordsLoading = false;
+        if (button) button.disabled = false;
+      }
+    }
+
+    async function loginEvoFromPanel(payload) {
+      if (evoLogging) return;
+      evoLogging = true;
+      const button = $("evoLoginBtn");
+      button.disabled = true;
+      setEvoAccountMessage("正在登录门禁…");
+      try {
+        const response = await fetch("/api/evo/login", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        $("evoPass").value = "";
+        renderEvoAccount(data);
+        setEvoAccountMessage(
+          `门禁已登录：${data.user?.name || data.user?.code || payload.username}`,
+          "ok"
+        );
+        evoLeaveLoaded = false;
+        resetEvoLeaveForm();
+        $("evoLeaveDetail").classList.add("hidden");
+        $("evoLeaveDetail").innerHTML = "";
+        evoLeaveDetailData = null;
+        await loadEvoRecords(true);
+        await loadEvoLeavePanel(true);
+      } catch (error) {
+        setEvoAccountMessage("门禁登录失败：" + error.message, "bad");
+      } finally {
+        evoLogging = false;
+        button.disabled = false;
+      }
+    }
+
+    const EVO_LEAVE_STATUS = {
+      0: "待提交",
+      1: "已同意",
+      2: "已驳回",
+      3: "待审批",
+      4: "已撤回",
+      5: "审批中",
+      6: "已结束"
+    };
+
+    let evoLeaveTypes = [];
+    let evoLeaveLoaded = false;
+    let evoLeaveLoading = false;
+    let evoLeaveEditingId = "";
+    let evoLeavePhotoUrls = [];
+    let evoLeaveDetailData = null;
+    let evoCurrentPersonId = "";
+    let evoCurrentPersonType = "";
+
+    function toDateTimeInput(date) {
+      const pad = (value) => String(value).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+        date.getHours()
+      )}:${pad(date.getMinutes())}`;
+    }
+
+    function setEvoLeaveMessage(text, tone = "") {
+      const element = $("evoLeaveMessage");
+      element.textContent = text || "";
+      element.className = "account-message small" + (tone ? ` ${tone}` : "");
+    }
+
+    function evoLeaveTypeName(value) {
+      const found = evoLeaveTypes.find((item) => String(item.value) === String(value));
+      return found?.name || (value === "" || value === null || value === undefined ? "请假" : `类型 ${value}`);
+    }
+
+    function evoLeaveStatusText(value) {
+      return EVO_LEAVE_STATUS[Number(value)] || String(value ?? "未知");
+    }
+
+    function evoLeaveStatusTone(value) {
+      const number = Number(value);
+      if (number === 1) return "ok";
+      if (number === 2) return "bad";
+      if (number === 3 || number === 5) return "warn";
+      return "";
+    }
+
+    function renderEvoLeaveTypes(types) {
+      evoLeaveTypes = Array.isArray(types) ? types : [];
+      const select = $("evoLeaveType");
+      const current = select.value;
+      select.innerHTML = evoLeaveTypes.length
+        ? `<option value="">请选择请假类型</option>${evoLeaveTypes
+            .map(
+              (item) =>
+                `<option value="${esc(item.value)}">${esc(item.name)}</option>`
+            )
+            .join("")}`
+        : `<option value="">暂无可选请假类型</option>`;
+      if (evoLeaveTypes.some((item) => String(item.value) === current)) select.value = current;
+    }
+
+    function evoDateTimeInputFromValue(value) {
+      const text = String(value || "").replace("T", " ").trim();
+      const match = text.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/);
+      return match ? `${match[1]}T${match[2]}` : "";
+    }
+
+    function renderEvoLeavePhotos() {
+      const list = $("evoLeavePhotoList");
+      if (!evoLeavePhotoUrls.length) {
+        list.innerHTML = "";
+        return;
+      }
+      list.innerHTML = evoLeavePhotoUrls
+        .map(
+          (url, index) =>
+            `<div class="evo-leave-photo"><a href="${esc(url)}" target="_blank" rel="noreferrer"><img src="${esc(
+              url
+            )}" alt="请假照片"></a><button type="button" data-index="${index}" title="移除">×</button></div>`
+        )
+        .join("");
+      list.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          evoLeavePhotoUrls.splice(Number(button.getAttribute("data-index")), 1);
+          renderEvoLeavePhotos();
+        });
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("读取图片失败"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadEvoLeavePhotoFiles(files) {
+      const selected = Array.from(files || []);
+      if (!selected.length) return;
+      const remaining = 9 - evoLeavePhotoUrls.length;
+      if (remaining <= 0) {
+        setEvoLeaveMessage("最多上传 9 张照片", "bad");
+        $("evoLeavePhotoInput").value = "";
+        return;
+      }
+      setEvoLeaveMessage("正在上传照片…");
+      try {
+        for (const file of selected.slice(0, remaining)) {
+          if (!file.type.startsWith("image/")) {
+            throw new Error(`${file.name} 不是图片`);
+          }
+          if (file.size > 10 * 1024 * 1024) {
+            throw new Error(`${file.name} 超过 10MB`);
+          }
+          const data = await fileToBase64(file);
+          const response = await fetch("/api/evo/leave/photo", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ name: file.name, type: file.type, data })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.ok) {
+            throw new Error(result.error || `HTTP ${response.status}`);
+          }
+          for (const item of result.files || []) {
+            if (item.url) evoLeavePhotoUrls.push(item.url);
+          }
+        }
+        renderEvoLeavePhotos();
+        setEvoLeaveMessage("照片已上传", "ok");
+      } catch (error) {
+        setEvoLeaveMessage("照片上传失败：" + error.message, "bad");
+      } finally {
+        $("evoLeavePhotoInput").value = "";
+      }
+    }
+
+    function resetEvoLeaveForm() {
+      evoLeaveEditingId = "";
+      evoLeavePhotoUrls = [];
+      $("evoLeavePhotoInput").value = "";
+      $("evoLeaveReason").value = "";
+      $("evoLeaveType").value = "";
+      $("evoLeavePhotoList").innerHTML = "";
+      $("evoLeaveCancelEdit").classList.add("hidden");
+      $("evoLeaveSubmit").textContent = "提交请假";
+      const now = new Date();
+      $("evoLeaveStart").value = toDateTimeInput(now);
+      $("evoLeaveEnd").value = toDateTimeInput(new Date(now.getTime() + 60 * 60 * 1000));
+    }
+
+    function startEvoLeaveEdit(detail) {
+      const approvalId = detail?.approvalId || detail?.id || "";
+      if (!approvalId) return;
+      evoLeaveEditingId = String(approvalId);
+      const leaveType = String(detail.leaveType ?? "");
+      const select = $("evoLeaveType");
+      if (leaveType && ![...select.options].some((option) => option.value === leaveType)) {
+        const option = document.createElement("option");
+        option.value = leaveType;
+        option.textContent = evoLeaveTypeName(leaveType);
+        select.appendChild(option);
+      }
+      select.value = leaveType;
+      $("evoLeaveStart").value = evoDateTimeInputFromValue(
+        detail.startTime || detail.leaveStartTime
+      );
+      $("evoLeaveEnd").value = evoDateTimeInputFromValue(detail.endTime || detail.leaveEndTime);
+      $("evoLeaveReason").value = detail.reason || "";
+      evoLeavePhotoUrls = String(detail.approvalPhoto || "")
+        .split("|")
+        .map((item) => item.trim())
+        .filter(Boolean);
+      renderEvoLeavePhotos();
+      $("evoLeaveSubmit").textContent = "保存修改";
+      $("evoLeaveCancelEdit").classList.remove("hidden");
+      setEvoLeaveMessage(`正在修改请假申请 ${approvalId}`);
+      $("evoLeavePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderEvoLeaveDetail(payload) {
+      const detail = payload?.detail || {};
+      const normalized = payload?.normalized || {};
+      const approvalId = detail.approvalId || detail.id || normalized.approvalId || normalized.id || "";
+      const status = Number(detail.approvalStat ?? normalized.approvalStat ?? 0);
+      const proposerId = String(detail.proposerId ?? detail.personId ?? "");
+      const powerList = payload?.approvalPowerList || detail.approvalPowerList || [];
+      const powerIds = powerList.map((item) =>
+        String(item?.id ?? item?.personId ?? item?.userId ?? item ?? "")
+      );
+      const isProposer = Boolean(evoCurrentPersonId) && proposerId === String(evoCurrentPersonId);
+      const isApprover =
+        powerIds.includes(String(evoCurrentPersonId)) ||
+        (String(evoCurrentPersonType) === "2" && !isProposer);
+      const canManage = status === 5 && isProposer;
+      const canApprove = status === 5 && isApprover;
+      const personName = detail.personName || normalized.personName || "";
+      const personCode = detail.personCode || normalized.personCode || "";
+      const photoHtml = String(detail.approvalPhoto || "")
+        .split("|")
+        .filter(Boolean)
+        .map(
+          (url) =>
+            `<a class="small" href="${esc(url)}" target="_blank" rel="noreferrer">查看照片</a>`
+        )
+        .join(" ");
+      const approverNames = powerList
+        .map((item) =>
+          typeof item === "string"
+            ? item
+            : item?.name || item?.personName || item?.loginName || item?.id || ""
+        )
+        .filter(Boolean)
+        .join("、");
+      const container = $("evoLeaveDetail");
+      container.innerHTML = `
+        <h3>请假详情</h3>
+        <div class="evo-leave-detail-grid">
+          <div>申请人：<strong>${esc(personName)}${personCode ? `（${esc(personCode)}）` : ""}</strong></div>
+          <div>状态：<strong>${esc(evoLeaveStatusText(status))}</strong></div>
+          <div>请假类型：<strong>${esc(evoLeaveTypeName(detail.leaveType))}</strong></div>
+          <div>审批人：<strong>${esc(approverNames || "--")}</strong></div>
+          <div>开始时间：<strong>${esc(normalized.startTime || detail.leaveStartTime || "--")}</strong></div>
+          <div>结束时间：<strong>${esc(normalized.endTime || detail.leaveEndTime || "--")}</strong></div>
+          <div>申请时间：<strong>${esc(detail.applyTime || "--")}</strong></div>
+          <div>审批时间：<strong>${esc(detail.approvalTime || "--")}</strong></div>
+          <div style="grid-column:1/-1">原因：<strong>${esc(detail.reason || "无")}</strong></div>
+        </div>
+        <div class="evo-leave-reason-text">${photoHtml}</div>
+        <div class="evo-leave-detail-actions">
+          ${canManage ? '<button type="button" id="evoLeaveDetailEdit">修改</button><button type="button" id="evoLeaveDetailWithdraw" class="secondary">撤回</button>' : ""}
+          ${canApprove ? '<button type="button" id="evoLeaveDetailApprove">同意</button><button type="button" id="evoLeaveDetailReject" class="danger">驳回</button>' : ""}
+          <button type="button" id="evoLeaveDetailClose" class="secondary">关闭</button>
+        </div>`;
+      container.classList.remove("hidden");
+      if (canManage) {
+        $("evoLeaveDetailEdit").addEventListener("click", () =>
+          startEvoLeaveEdit(normalized || detail)
+        );
+        $("evoLeaveDetailWithdraw").addEventListener("click", () =>
+          cancelEvoLeaveItem(approvalId)
+        );
+      }
+      if (canApprove) {
+        $("evoLeaveDetailApprove").addEventListener("click", () =>
+          approveEvoLeaveItem(approvalId, 1)
+        );
+        $("evoLeaveDetailReject").addEventListener("click", () =>
+          approveEvoLeaveItem(approvalId, 2)
+        );
+      }
+      $("evoLeaveDetailClose").addEventListener("click", () => {
+        $("evoLeaveDetail").classList.add("hidden");
+        $("evoLeaveDetail").innerHTML = "";
+        evoLeaveDetailData = null;
+      });
+    }
+
+    async function loadEvoLeaveDetail(approvalId) {
+      setEvoLeaveMessage("正在加载请假详情…");
+      try {
+        const response = await fetch(
+          `/api/evo/leave/detail?approvalId=${encodeURIComponent(approvalId)}`,
+          { cache: "no-store" }
+        );
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        evoLeaveDetailData = data;
+        renderEvoLeaveDetail(data);
+        setEvoLeaveMessage("");
+      } catch (error) {
+        setEvoLeaveMessage("请假详情加载失败：" + error.message, "bad");
+      }
+    }
+
+    async function approveEvoLeaveItem(approvalId, decision) {
+      if (!approvalId) return;
+      const action = Number(decision) === 1 ? "同意" : "驳回";
+      if (!confirm(`确认${action}这条请假申请？`)) return;
+      setEvoLeaveMessage(`正在${action}请假申请…`);
+      try {
+        const response = await fetch("/api/evo/leave/approve", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ approvalId, decision })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        await loadEvoLeaves();
+        await loadEvoLeaveDetail(approvalId);
+        setEvoLeaveMessage(`已${action}请假申请`, "ok");
+      } catch (error) {
+        setEvoLeaveMessage(`${action}请假失败：` + error.message, "bad");
+      }
+    }
+
+    function clearEvoLeavePanel() {
+      evoLeaveTypes = [];
+      evoLeaveLoaded = false;
+      evoLeaveEditingId = "";
+      evoLeavePhotoUrls = [];
+      evoLeaveDetailData = null;
+      renderEvoLeaveTypes([]);
+      $("evoLeaveBadge").textContent = "未登录";
+      $("evoLeaveList").innerHTML = `<div class="empty-state">先在上方「门禁账号」区登录</div>`;
+      $("evoLeaveDetail").classList.add("hidden");
+      $("evoLeaveDetail").innerHTML = "";
+      $("evoLeaveCancelEdit").classList.add("hidden");
+      $("evoLeaveSubmit").textContent = "提交请假";
+      $("evoLeavePhotoList").innerHTML = "";
+      $("evoLeaveReason").value = "";
+      $("evoLeavePhotoInput").value = "";
+      setEvoLeaveMessage("");
+    }
+
+    async function loadEvoLeaveTypes() {
+      const response = await fetch("/api/evo/leave/types", { cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      if (!data.loggedIn) {
+        renderEvoLeaveTypes([]);
+        return false;
+      }
+      renderEvoLeaveTypes(data.types || []);
+      return true;
+    }
+
+    function renderEvoLeaves(data) {
+      if (!data?.loggedIn) {
+        $("evoLeaveBadge").textContent = "未登录";
+        $("evoLeaveList").innerHTML = `<div class="empty-state">先在上方「门禁账号」区登录</div>`;
+        return;
+      }
+      const list = data.list || [];
+      $("evoLeaveBadge").textContent = `共 ${data.total ?? list.length} 条`;
+      if (!list.length) {
+        $("evoLeaveList").innerHTML = `<div class="empty-state">暂无请假记录</div>`;
+        return;
+      }
+      $("evoLeaveList").innerHTML = `<div class="evo-leave-list">${list
+        .map((item) => {
+          const status = evoLeaveStatusText(item.approvalStat);
+          const tone = evoLeaveStatusTone(item.approvalStat);
+          const start = String(item.startTime || "").replace("T", " ");
+          const end = String(item.endTime || "").replace("T", " ");
+          const showCancel = Number(item.approvalStat) === 5 && (item.approvalId || item.id);
+          return `<div class="evo-leave-item">
+            <div class="evo-leave-head">
+              <div>
+                <div class="evo-leave-type">${esc(evoLeaveTypeName(item.leaveType))}${
+                  item.personName ? ` · ${esc(item.personName)}` : ""
+                }</div>
+                <div class="evo-leave-meta">${esc(start || "--")} ~ ${esc(end || "--")}</div>
+              </div>
+              <span class="evo-leave-status ${tone}">${esc(status)}</span>
+            </div>
+            <div class="evo-leave-meta">申请时间：${esc(item.applyTime || "--")}</div>
+            <div class="evo-leave-reason-text">${esc(item.reason || "无")}</div>
+            ${
+              showCancel
+                ? `<button type="button" class="evo-leave-cancel" data-approval-id="${esc(
+                    item.approvalId || item.id
+                  )}">撤回申请</button>`
+                : ""
+            }
+            <button type="button" class="evo-leave-detail-btn" data-approval-id="${esc(
+              item.approvalId || item.id
+            )}">查看详情</button>
+          </div>`;
+        })
+        .join("")}</div>`;
+      $("evoLeaveList")
+        .querySelectorAll(".evo-leave-cancel")
+        .forEach((button) => {
+          button.addEventListener("click", () =>
+            cancelEvoLeaveItem(button.getAttribute("data-approval-id"))
+          );
+        });
+      $("evoLeaveList")
+        .querySelectorAll(".evo-leave-detail-btn")
+        .forEach((button) => {
+          button.addEventListener("click", () =>
+            loadEvoLeaveDetail(button.getAttribute("data-approval-id"))
+          );
+        });
+    }
+
+    async function loadEvoLeaves() {
+      const queryFlag = $("evoLeaveQueryFlag").value || "1";
+      const response = await fetch(
+        `/api/evo/leave/list?queryFlag=${encodeURIComponent(queryFlag)}&pageSize=50`,
+        { cache: "no-store" }
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      renderEvoLeaves(data);
+    }
+
+    async function loadEvoLeavePanel(force = false) {
+      if (evoLeaveLoading) return;
+      evoLeaveLoading = true;
+      const button = $("evoLeaveReload");
+      if (button) button.disabled = true;
+      try {
+        if (!$("evoLeaveStart").value) {
+          const start = new Date();
+          const end = new Date(start.getTime() + 60 * 60 * 1000);
+          $("evoLeaveStart").value = toDateTimeInput(start);
+          $("evoLeaveEnd").value = toDateTimeInput(end);
+        }
+        if (force || !evoLeaveLoaded) await loadEvoLeaveTypes();
+        await loadEvoLeaves();
+        evoLeaveLoaded = true;
+        if (force) setEvoLeaveMessage("请假记录已刷新", "ok");
+      } catch (error) {
+        setEvoLeaveMessage("请假数据加载失败：" + error.message, "bad");
+        $("evoLeaveList").innerHTML = `<div class="error">请假数据加载失败：${esc(
+          error.message
+        )}</div>`;
+      } finally {
+        evoLeaveLoading = false;
+        if (button) button.disabled = false;
+      }
+    }
+
+    async function submitEvoLeave() {
+      const leaveType = $("evoLeaveType").value;
+      const startTime = $("evoLeaveStart").value;
+      const endTime = $("evoLeaveEnd").value;
+      const reason = $("evoLeaveReason").value.trim();
+      if (!leaveType) {
+        setEvoLeaveMessage("请选择请假类型", "bad");
+        return;
+      }
+      if (!startTime || !endTime) {
+        setEvoLeaveMessage("请选择请假开始和结束时间", "bad");
+        return;
+      }
+      if (!reason) {
+        setEvoLeaveMessage("请填写请假原因", "bad");
+        return;
+      }
+      const button = $("evoLeaveSubmit");
+      const editingId = evoLeaveEditingId;
+      button.disabled = true;
+      setEvoLeaveMessage(editingId ? "正在保存请假修改…" : "正在提交请假…");
+      try {
+        const payload = {
+          leaveType,
+          startTime,
+          endTime,
+          reason,
+          approvalPhoto: evoLeavePhotoUrls.join("|")
+        };
+        if (editingId) payload.approvalId = editingId;
+        const response = await fetch(
+          editingId ? "/api/evo/leave/update" : "/api/evo/leave/apply",
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(payload)
+          }
+        );
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        resetEvoLeaveForm();
+        $("evoLeaveQueryFlag").value = "1";
+        $("evoLeaveDetail").classList.add("hidden");
+        $("evoLeaveDetail").innerHTML = "";
+        evoLeaveDetailData = null;
+        await loadEvoLeavePanel(true);
+        setEvoLeaveMessage(
+          editingId
+            ? "请假申请已修改"
+            : `请假申请已提交${data.id ? `（ID ${data.id}）` : ""}`,
+          "ok"
+        );
+      } catch (error) {
+        setEvoLeaveMessage(
+          (editingId ? "请假修改失败：" : "请假提交失败：") + error.message,
+          "bad"
+        );
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function cancelEvoLeaveItem(approvalId) {
+      if (!approvalId) return;
+      if (!confirm("确认撤回这条请假申请？")) return;
+      setEvoLeaveMessage("正在撤回请假…");
+      try {
+        const response = await fetch("/api/evo/leave/cancel", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ approvalId })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        await loadEvoLeaves();
+        if (!$("evoLeaveDetail").classList.contains("hidden")) await loadEvoLeaveDetail(approvalId);
+        setEvoLeaveMessage("请假申请已撤回", "ok");
+      } catch (error) {
+        setEvoLeaveMessage("撤回请假失败：" + error.message, "bad");
+      }
+    }
+
+    let xxtOtherCourses = [];
+    let xxtOtherQuery = "";
+    let lastXxtRenderKey = "";
+    let lastXxtCourseData = null;
+    let xxtCoursesLoading = false;
+
+    function xxtCourseUrl(url) {
+      if (!url) return "https://mooc1.chaoxing.com/visit/courses";
+      return /^https?:\/\//i.test(url) ? url : `https://mooc1.chaoxing.com${url}`;
+    }
+
+    function renderXxtOtherList() {
+      const list = $("xxtOtherList");
+      if (!list) return;
+      const query = xxtOtherQuery.trim().toLowerCase();
+      const courses = xxtOtherCourses.filter((course) => {
+        if (!query) return true;
+        return `${course.name || ""} ${course.teacher || ""}`.toLowerCase().includes(query);
+      });
+      if (!courses.length) {
+        list.innerHTML = `<div class="xxt-empty">没有匹配的课程</div>`;
+        return;
+      }
+      list.innerHTML = courses
+        .map((course) => {
+          const meta = [course.teacher, course.note || course.error || ""]
+            .filter(Boolean)
+            .join(" · ");
+          return `<a class="xxt-other-item" href="${esc(xxtCourseUrl(course.url))}" target="_blank" rel="noreferrer">
+            <span class="xxt-other-name">${esc(course.name)}</span>
+            <span class="small muted">${esc(meta)}</span>
+          </a>`;
+        })
+        .join("");
+    }
+
+    function renderXxtLoading(message = "正在扫描学习通课程状态，首次约需 1 分钟…") {
+      $("xxtPanel").innerHTML = `<div class="panel-head"><h2>学习通</h2><span>扫描中</span></div><div class="empty-state">${esc(message)}</div>`;
+      lastXxtRenderKey = "";
+    }
+
+    function renderXxtData(data) {
+      const xxt = data || {};
+      if (!xxt.loggedIn) {
+        lastXxtRenderKey = "";
+        $("xxtPanel").innerHTML = `<div class="panel-head"><h2>学习通</h2><span>未登录</span></div><div class="empty-state">先在上方「学习通账号」区生成二维码并扫码登录</div>`;
+        return;
+      }
+      if (xxt.loading) {
+        renderXxtLoading();
+        return;
+      }
+      const workCourses = xxt.coursesWithWork || [];
+      const examCourses = xxt.coursesWithExams || [];
+      const otherCourses = xxt.otherCourses || [];
+      const renderKey = JSON.stringify({
+        updatedAt: xxt.updatedAt,
+        work: workCourses.length,
+        exam: examCourses.length,
+        other: otherCourses.length
+      });
+      if (renderKey === lastXxtRenderKey) return;
+      lastXxtRenderKey = renderKey;
+      xxtOtherCourses = otherCourses;
+
+      let html = `<div class="panel-head"><h2>学习通</h2><span>${workCourses.length} 项作业未完成 · ${examCourses.length} 场考试</span></div>`;
+      html += `<div class="small muted" style="margin-bottom:10px">只展示待做作业和未开始/进行中的考试，其余课程在下面的搜索栏中。</div>`;
+
+      html += `<div class="xxt-section">
+        <div class="xxt-section-head"><h3>有作业未完成</h3><span>${workCourses.length} 门</span></div>`;
+      if (!workCourses.length) {
+        html += `<div class="xxt-empty">暂无未完成作业</div>`;
+      } else {
+        html += `<div class="xxt-alert-grid">${workCourses
+          .map((course) => {
+            const items = (course.unfinishedWorks || [])
+              .slice(0, 3)
+              .map(
+                (work) => `<div class="xxt-alert-item"><span>${esc(work.title)}</span><span class="muted">截止 ${esc(work.end)}</span></div>`
+              )
+              .join("");
+            return `<div class="xxt-alert-card work">
+              <div class="xxt-alert-head"><a href="${esc(xxtCourseUrl(course.url))}" target="_blank" rel="noreferrer">${esc(course.name)}</a><span class="xxt-badge warn">待做 ${course.unfinishedWorks.length}</span></div>
+              <div class="small muted">${esc(course.teacher || "")}</div>
+              <div class="xxt-alert-items">${items}</div>
+            </div>`;
+          })
+          .join("")}</div>`;
+      }
+      html += `</div>`;
+
+      html += `<div class="xxt-section">
+        <div class="xxt-section-head"><h3>有考试安排</h3><span>${examCourses.length} 门</span></div>`;
+      if (!examCourses.length) {
+        html += `<div class="xxt-empty">暂无未开始或进行中的考试</div>`;
+      } else {
+        html += `<div class="xxt-alert-grid">${examCourses
+          .map((course) => {
+            const items = (course.upcomingExams || [])
+              .slice(0, 3)
+              .map(
+                (exam) => `<div class="xxt-alert-item"><span>${esc(exam.title)}</span><span class="muted">${esc(exam.time)} · ${esc(exam.status)}</span></div>`
+              )
+              .join("");
+            return `<div class="xxt-alert-card exam">
+              <div class="xxt-alert-head"><a href="${esc(xxtCourseUrl(course.url))}" target="_blank" rel="noreferrer">${esc(course.name)}</a><span class="xxt-badge">${course.upcomingExams.length} 场</span></div>
+              <div class="small muted">${esc(course.teacher || "")}</div>
+              <div class="xxt-alert-items">${items}</div>
+            </div>`;
+          })
+          .join("")}</div>`;
+      }
+      html += `</div>`;
+
+      html += `<div class="xxt-other-box">
+        <div class="xxt-other-head"><h3>其余课程</h3><span>${otherCourses.length} 门</span></div>
+        <input id="xxtOtherSearch" type="search" autocomplete="off" placeholder="搜索其余课程（课程名或老师）" value="${esc(xxtOtherQuery)}">
+        <div id="xxtOtherList" class="xxt-other-list"></div>
+      </div>`;
+      $("xxtPanel").innerHTML = html;
+      renderXxtOtherList();
+      const search = $("xxtOtherSearch");
+      if (search) {
+        search.addEventListener("input", () => {
+          xxtOtherQuery = search.value;
+          renderXxtOtherList();
+        });
+      }
+    }
+
+    let xxtPollTimer = null;
+    let xxtLoginId = null;
+    let xxtStarting = false;
+
+    function stopXxtPoll() {
+      if (xxtPollTimer) {
+        clearInterval(xxtPollTimer);
+        xxtPollTimer = null;
+      }
+    }
+
+    async function pollXxtLogin() {
+      if (!xxtLoginId) return;
+      try {
+        const response = await fetch(`/api/xxt/login/status?id=${encodeURIComponent(xxtLoginId)}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) {
+          if (data.status === "missing") stopXxtPoll();
+          return;
+        }
+        if (data.status === "success") {
+          stopXxtPoll();
+          $("xxtQrBox").classList.add("hidden");
+          lastXxtCourseData = null;
+          renderXxtAccount({ loggedIn: true, user: data.user, savedAt: new Date().toISOString() });
+          setXxtAccountMessage("学习通登录成功", "ok");
+          load(true);
+        } else if (["expired", "canceled", "error"].includes(data.status)) {
+          stopXxtPoll();
+          $("xxtQrMessage").textContent = data.message || "二维码已失效，请重新生成";
+          setXxtAccountMessage(data.message || "二维码已失效", "bad");
+        } else {
+          $("xxtQrMessage").textContent = data.message || "请使用学习通 APP 扫码";
+          setXxtAccountMessage(data.message || "请使用学习通 APP 扫码");
+        }
+      } catch {
+        // 网络抖动时继续下一次轮询。
+      }
+    }
+
+    async function startXxtLogin() {
+      if (xxtStarting) return;
+      xxtStarting = true;
+      const button = $("xxtLoginBtn");
+      button.disabled = true;
+      stopXxtPoll();
+      setXxtAccountMessage("正在生成学习通登录二维码…");
+      try {
+        const response = await fetch("/api/xxt/login/start", { method: "POST" });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        xxtLoginId = data.id;
+        $("xxtQrImage").src = data.qrDataUrl;
+        $("xxtQrMessage").textContent = data.message || "请使用学习通 APP 扫码";
+        $("xxtQrBox").classList.remove("hidden");
+        setXxtAccountMessage("请使用学习通 APP 扫码登录");
+        xxtPollTimer = setInterval(pollXxtLogin, 2000);
+      } catch (error) {
+        setXxtAccountMessage("生成二维码失败：" + error.message, "bad");
+      } finally {
+        xxtStarting = false;
+        button.disabled = false;
+      }
+    }
+
+    function imageForToday(today) {
+      if (!today || today.checked === false) return "☁️";
+      return today.status === "成功" ? "✅" : "⚠️";
+    }
+
+    function renderHeader(data) {
+      const account = data.account || {};
+      const parts = [account.name, account.studentId, account.className].filter(Boolean);
+      $("subtitle").textContent = parts.length ? parts.join(" · ") : "已连接校园数据源";
+      $("footer").textContent = `最后更新：${new Date(data.updatedAt || Date.now()).toLocaleString("zh-CN", { hour12: false })} · 自动刷新 15 秒 · 数据缓存 1 分钟 · 教务 / 阳光晨跑 / PU校园 / 学习通 / 门禁`;
+    }
+
+    function renderStats(data) {
+      const morning = data.morning || {};
+      const exercise = data.exercise || {};
+      const academics = data.academics || {};
+      const mCount = morning.warning?.count ?? morning.summary?.count ?? null;
+      const mReq = morning.warning?.required ?? null;
+      const eCount = exercise.summary?.count ?? null;
+      const selectedCount = (academics.selected || []).length;
+      const rounds = (academics.selectionRounds || []).length;
+      const mValue = mCount === null ? "--" : (mReq ? `${mCount} / ${mReq}` : `${mCount} 次`);
+      const mHint = morning.summary ? `出勤率 ${morning.summary.attendance}%` : "暂无汇总";
+      const eHint = exercise.summary ? `出勤率 ${exercise.summary.attendance}% · 开放 ${exercise.summary.open} 次` : "暂无汇总";
+      $("stats").innerHTML = [
+        stat("晨跑", mValue, mHint),
+        stat("课外锻炼", eCount === null ? "--" : `${eCount} 次`, eHint),
+        stat("已选课程", `${selectedCount} 门`, "当前学期已选"),
+        stat("选课批次", rounds ? "已开放" : "未开放", rounds ? `${rounds} 个批次` : "等待学校开放")
+      ].join("");
+    }
+
+    function renderMorning(data) {
+      const morning = data.morning || {};
+      const today = morning.today || {};
+      const summary = morning.summary;
+      const warning = morning.warning;
+      const last = morning.last;
+      const todayText = today.checked
+        ? `已签到 ${today.date || ""} ${(today.times || []).join(" / ")}`
+        : (today.text || "今天还没有签到");
+      const gradeText = /总评成绩尚未生成/.test(morning.grade || "")
+        ? "总评成绩尚未生成"
+        : shorten(morning.grade, 90);
+      const html = `
+        <div class="panel-head">
+          <h2>晨跑</h2>
+          <span>${summary ? `出勤率 ${summary.attendance}%` : ""}</span>
+        </div>
+        <div class="big-status">
+          <div class="icon">${imageForToday(today)}</div>
+          <div class="main">
+            <div class="k">今日状态</div>
+            <div class="v">${esc(shorten(todayText, 80))}</div>
+          </div>
+          ${pill(today.checked ? "已签到" : "未签到", today.checked ? "ok" : "warn")}
+        </div>
+        <div class="info-row"><span class="k">完成次数</span><span class="v">${summary ? summary.count : "--"} 次</span></div>
+        <div class="info-row"><span class="k">合格要求</span><span class="v">${warning ? warning.required + " 次" : "--"}</span></div>
+        <div class="info-row"><span class="k">开放次数</span><span class="v">${summary ? summary.open : "--"}</span></div>
+        <div class="info-row"><span class="k">最近一次</span><span class="v">${last ? `${esc(last.date)} ${esc(last.first)} ${pill(last.status, last.status === "成功" ? "ok" : "bad")}` : "--"}</span></div>
+        <div class="info-row"><span class="k">期终总评</span><span class="v">${esc(gradeText || "--")}</span></div>
+      `;
+      $("morningPanel").innerHTML = html;
+    }
+
+    function renderExercise(data) {
+      const exercise = data.exercise || {};
+      const today = exercise.today || {};
+      const summary = exercise.summary;
+      const last = exercise.last;
+      const todayText = today.checked
+        ? `已签到 ${today.date} · ${today.minutes} 分钟 · ${today.start} - ${today.end}`
+        : (today.text || "今天还没有签到");
+      const note = exercise.note
+        ? `<div class="note">${esc(exercise.note)}</div>`
+        : "";
+      const html = `
+        <div class="panel-head">
+          <h2>课外锻炼</h2>
+          <span>${summary ? `出勤率 ${summary.attendance}%` : ""}</span>
+        </div>
+        <div class="big-status">
+          <div class="icon">${imageForToday(today)}</div>
+          <div class="main">
+            <div class="k">今日状态</div>
+            <div class="v">${esc(shorten(todayText, 80))}</div>
+          </div>
+          ${pill(today.checked ? "已签到" : "未签到", today.checked ? "ok" : "warn")}
+        </div>
+        <div class="info-row"><span class="k">完成次数</span><span class="v">${summary ? summary.count : "--"} 次</span></div>
+        <div class="info-row"><span class="k">开放次数</span><span class="v">${summary ? summary.open : "--"}</span></div>
+        <div class="info-row"><span class="k">最近一次</span><span class="v">${last ? `${esc(last.date)} ${esc(last.first)} ${pill(last.status, last.status === "成功" ? "ok" : "bad")}` : "--"}</span></div>
+        <div class="info-row"><span class="k">要求</span><span class="v">${esc(shorten(exercise.requirement, 72) || "--")}</span></div>
+        ${note}
+      `;
+      $("exercisePanel").innerHTML = html;
+    }
+
+    function renderSchedule(data) {
+      const items = data.academics?.schedule || [];
+      const dayNames = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"];
+      let html = `<div class="panel-head"><h2>本周课表</h2><span>${items.length ? "按大节排列" : ""}</span></div>`;
+      if (!items.length) {
+        html += `<div class="empty-state">暂无课表数据</div>`;
+        $("schedulePanel").innerHTML = html;
+        return;
+      }
+      html += `<div class="table-wrap"><table class="schedule-table"><thead><tr><th>节次</th>${dayNames.map((day) => `<th>${day}</th>`).join("")}</tr></thead><tbody>`;
+      for (const row of items) {
+        html += `<tr><td>${esc(row.slot)}</td>`;
+        for (const cell of row.days || []) {
+          html += `<td><div class="course-cell ${cell ? "" : "empty"}">${cell ? esc(cell) : "—"}</div></td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table></div>`;
+      $("schedulePanel").innerHTML = html;
+    }
+
+    function renderSelected(data) {
+      const items = data.academics?.selected || [];
+      let html = `<div class="panel-head"><h2>已选课程</h2><span>${items.length} 门</span></div>`;
+      if (!items.length) {
+        html += `<div class="empty-state">暂无已选课程</div>`;
+        $("selectedPanel").innerHTML = html;
+        return;
+      }
+      html += `<div class="table-wrap"><table><thead><tr><th>课程</th><th>教师</th><th>学分</th><th>类型</th></tr></thead><tbody>`;
+      for (const item of items) {
+        html += `<tr><td><strong>${esc(item.name)}</strong><div class="small muted">${esc(item.id)}</div></td><td>${esc(item.teacher || "—")}</td><td>${esc(numOr(item.credits))}</td><td>${esc(item.courseNature || item.courseAttribute || "—")}</td></tr>`;
+      }
+      html += `</tbody></table></div>`;
+      $("selectedPanel").innerHTML = html;
+    }
+
+    function renderSelection(data) {
+      const rounds = data.academics?.selectionRounds || [];
+      let html = `<div class="panel-head"><h2>选课状态</h2><span>${rounds.length ? `${rounds.length} 个批次` : "未开放"}</span></div>`;
+      if (!rounds.length) {
+        html += `<div class="empty-state"><strong>当前未开放选课</strong><br><span class="small">选课中心还没有返回选课批次</span></div>`;
+      } else {
+        html += `<div class="table-wrap"><table><thead><tr><th>选课名称</th><th>学年学期</th><th>时间</th></tr></thead><tbody>`;
+        for (const round of rounds) {
+          html += `<tr><td>${esc(round.name || "—")}</td><td>${esc(round.term || "—")}</td><td>${esc(round.time || "—")}</td></tr>`;
+        }
+        html += `</tbody></table></div>`;
+      }
+      $("selectionPanel").innerHTML = html;
+    }
+
+    function renderGrades(data) {
+      const grades = data.academics?.grades || { count: 0, totalCredits: 0, averageGpa: null, items: [] };
+      const items = grades.items || [];
+      const avg = grades.averageGpa === null || grades.averageGpa === undefined
+        ? "--"
+        : Number(grades.averageGpa).toFixed(2);
+      let html = `<div class="panel-head"><h2>课程成绩</h2><span>全部学期</span></div>`;
+      html += `<div class="grade-summary">
+        <div class="mini-stat"><div class="k">课程数</div><div class="v">${grades.count}</div></div>
+        <div class="mini-stat"><div class="k">总学分</div><div class="v">${Number(grades.totalCredits || 0).toFixed(1).replace(/\.0$/, "")}</div></div>
+        <div class="mini-stat"><div class="k">平均绩点</div><div class="v">${avg}</div></div>
+      </div>`;
+      if (!items.length) {
+        html += `<div class="empty-state">暂无成绩数据</div>`;
+      } else {
+        html += `<div class="table-wrap grade-table-wrap"><table><thead><tr><th>学期</th><th>课程</th><th>成绩</th><th>学分</th><th>绩点</th></tr></thead><tbody>`;
+        for (const item of items) {
+          html += `<tr><td>${esc(item.term || "—")}</td><td><strong>${esc(item.name)}</strong><div class="small muted">${esc(item.id)}</div></td><td>${esc(numOr(item.score))}</td><td>${esc(numOr(item.credits))}</td><td>${esc(numOr(item.gpa))}</td></tr>`;
+        }
+        html += `</tbody></table></div>`;
+      }
+      $("gradesPanel").innerHTML = html;
+    }
+
+    function render(data) {
+      renderHeader(data);
+      renderStats(data);
+      renderMorning(data);
+      renderExercise(data);
+      renderSchedule(data);
+      renderExams(data);
+      renderCredits(data);
+      renderPuScore(data);
+      renderPuActivity(data);
+      renderSelected(data);
+      renderSelection(data);
+      renderGrades(data);
+      const errors = data.errors || [];
+      const box = $("errorBox");
+      if (errors.length) {
+        box.textContent = "部分数据获取失败：" + errors.join("；");
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    let loading = false;
+    let pendingForce = false;
+    let switching = false;
+    let puLogging = false;
+
+    async function load(force = false) {
+      if (loading) {
+        if (force) pendingForce = true;
+        return;
+      }
+      loading = true;
+      const button = $("refreshBtn");
+      button.classList.add("loading");
+      button.disabled = true;
+      try {
+        const [response, accountsResponse, puResponse, xxtResponse, evoResponse] =
+          await Promise.all([
+            fetch(`/api/dashboard${force ? "?force=1" : ""}`, { cache: "no-store" }),
+            fetch("/api/accounts", { cache: "no-store" }),
+            fetch("/api/pu/status", { cache: "no-store" }),
+            fetch("/api/xxt/status", { cache: "no-store" }),
+            fetch("/api/evo/status", { cache: "no-store" })
+          ]);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        render(await response.json());
+        if (accountsResponse.ok) renderAccounts(await accountsResponse.json());
+        if (puResponse.ok) renderPuAccount(await puResponse.json());
+        if (xxtResponse.ok) {
+          const xxtStatus = await xxtResponse.json();
+          renderXxtAccount(xxtStatus);
+          if (xxtStatus.loggedIn) {
+            loadXxtCourses();
+          } else {
+            lastXxtCourseData = null;
+            renderXxtData({ loggedIn: false });
+          }
+        }
+        if (evoResponse.ok) {
+          const evoStatus = await evoResponse.json();
+          renderEvoAccount(evoStatus);
+          if (evoStatus.loggedIn) {
+            if (!$("evoDate").value) $("evoDate").value = localDateString();
+            loadEvoRecords();
+            if (!evoLeaveLoaded) loadEvoLeavePanel();
+          } else {
+            renderEvoRecords({ loggedIn: false });
+            clearEvoLeavePanel();
+          }
+        }
+      } catch (error) {
+        const box = $("errorBox");
+        box.textContent = "刷新失败：" + error.message;
+        box.classList.remove("hidden");
+      } finally {
+        loading = false;
+        button.classList.remove("loading");
+        button.disabled = false;
+        if (pendingForce) {
+          pendingForce = false;
+          load(true);
+        }
+      }
+    }
+
+    async function loadXxtCourses(force = false) {
+      if (xxtCoursesLoading) return;
+      xxtCoursesLoading = true;
+      const refreshButton = $("xxtRefreshBtn");
+      if (refreshButton) refreshButton.disabled = true;
+      if (!lastXxtCourseData || force) {
+        renderXxtLoading(
+          force ? "正在刷新学习通课程状态，约需 1 分钟…" : "正在扫描学习通课程状态，首次约需 1 分钟…"
+        );
+      }
+      try {
+        const response = await fetch(`/api/xxt/courses${force ? "?force=1" : ""}`, {
+          cache: "no-store"
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        lastXxtCourseData = data;
+        renderXxtData(data);
+        if (force) setXxtAccountMessage("学习通课程状态已刷新", "ok");
+      } catch (error) {
+        setXxtAccountMessage("学习通课程状态加载失败：" + error.message, "bad");
+        if (!lastXxtCourseData) renderXxtLoading("学习通课程状态加载失败，请稍后重试");
+      } finally {
+        xxtCoursesLoading = false;
+        if (refreshButton) refreshButton.disabled = false;
+      }
+    }
+
+    async function puLogin(payload) {
+      if (puLogging) return;
+      puLogging = true;
+      const loginButton = $("puLoginBtn");
+      loginButton.disabled = true;
+      setPuAccountMessage("正在登录 PU…");
+      try {
+        const response = await fetch("/api/pu/login", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        $("puPass").value = "";
+        renderPuAccount(data);
+        setPuAccountMessage(
+          `PU 已登录：${data.user?.name || data.user?.username || payload.username}`,
+          "ok"
+        );
+        load(true);
+      } catch (error) {
+        setPuAccountMessage("PU 登录失败：" + error.message, "bad");
+      } finally {
+        puLogging = false;
+        loginButton.disabled = false;
+      }
+    }
+
+    async function switchAccount(payload, button) {
+      if (switching) return;
+      switching = true;
+      const loginButton = $("accountLoginBtn");
+      loginButton.disabled = true;
+      if (button) button.disabled = true;
+      setAccountMessage("正在登录并切换…");
+      try {
+        const response = await fetch("/api/accounts/switch", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        $("accountPass").value = "";
+        renderAccounts(data);
+        setAccountMessage(`已切换到 ${data.current?.name || data.current?.username || payload.username}`, "ok");
+        load(true);
+      } catch (error) {
+        setAccountMessage("切换失败：" + error.message, "bad");
+        try {
+          const accountsResponse = await fetch("/api/accounts", { cache: "no-store" });
+          if (accountsResponse.ok) renderAccounts(await accountsResponse.json());
+        } catch {
+          // 忽略刷新账号列表失败。
+        }
+      } finally {
+        switching = false;
+        loginButton.disabled = false;
+        if (button) button.disabled = false;
+      }
+    }
+
+    $("refreshBtn").addEventListener("click", () => load(true));
+    $("accountForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const username = $("accountUser").value.trim();
+      const password = $("accountPass").value;
+      if (!username) {
+        setAccountMessage("请输入学号", "bad");
+        return;
+      }
+      if (!password) {
+        setAccountMessage("请输入 CAS 密码", "bad");
+        return;
+      }
+      await switchAccount({ username, password });
+    });
+    $("savedAccounts").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-user]");
+      if (!button || button.disabled) return;
+      switchAccount({ username: button.dataset.user, useSaved: true }, button);
+    });
+    $("puAccountForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const username = $("puUser").value.trim();
+      const password = $("puPass").value;
+      if (!username) {
+        setPuAccountMessage("请输入 PU 账号", "bad");
+        return;
+      }
+      if (!password) {
+        setPuAccountMessage("请输入 PU 密码", "bad");
+        return;
+      }
+      await puLogin({ username, password });
+    });
+    $("xxtLoginBtn").addEventListener("click", startXxtLogin);
+    $("xxtRefreshBtn").addEventListener("click", () => loadXxtCourses(true));
+    $("xxtLogoutBtn").addEventListener("click", async () => {
+      if (!confirm("确认退出学习通？")) return;
+      try {
+        const response = await fetch("/api/xxt/logout", { method: "POST" });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        stopXxtPoll();
+        xxtLoginId = null;
+        lastXxtCourseData = null;
+        $("xxtQrBox").classList.add("hidden");
+        renderXxtAccount({ loggedIn: false, user: {} });
+        renderXxtData({ loggedIn: false });
+        setXxtAccountMessage("已退出学习通");
+        load(true);
+      } catch (error) {
+        setXxtAccountMessage("退出失败：" + error.message, "bad");
+      }
+    });
+
+    $("evoAccountForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const server = $("evoServer").value.trim();
+      const port = $("evoPort").value.trim();
+      const username = $("evoUser").value.trim();
+      const password = $("evoPass").value;
+      if (!server) {
+        setEvoAccountMessage("请输入门禁服务器 IP 或域名", "bad");
+        return;
+      }
+      if (!username) {
+        setEvoAccountMessage("请输入门禁账号", "bad");
+        return;
+      }
+      if (!password) {
+        setEvoAccountMessage("请输入门禁密码", "bad");
+        return;
+      }
+      await loginEvoFromPanel({
+        server,
+        port,
+        username,
+        password,
+        insecureTls: $("evoInsecureTls").checked
+      });
+    });
+    $("evoRefreshBtn").addEventListener("click", () => loadEvoRecords(true));
+    $("evoDate").addEventListener("change", () => {
+      if (!$("evoLogoutBtn").classList.contains("hidden")) loadEvoRecords(true);
+    });
+    $("evoLogoutBtn").addEventListener("click", async () => {
+      if (!confirm("确认退出门禁登录？")) return;
+      try {
+        const response = await fetch("/api/evo/logout", { method: "POST" });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        renderEvoAccount({ loggedIn: false, user: {} });
+        renderEvoRecords({ loggedIn: false });
+        clearEvoLeavePanel();
+        setEvoAccountMessage("已退出门禁登录");
+      } catch (error) {
+        setEvoAccountMessage("退出门禁失败：" + error.message, "bad");
+      }
+    });
+
+    $("evoLeaveSubmit").addEventListener("click", submitEvoLeave);
+    $("evoLeaveReload").addEventListener("click", () => loadEvoLeavePanel(true));
+    $("evoLeaveQueryFlag").addEventListener("change", () => loadEvoLeaves());
+    $("evoLeavePhotoInput").addEventListener("change", (event) =>
+      uploadEvoLeavePhotoFiles(event.target.files)
+    );
+    $("evoLeaveCancelEdit").addEventListener("click", () => {
+      resetEvoLeaveForm();
+      setEvoLeaveMessage("已取消修改");
+    });
+
+    if (!$("evoDate").value) $("evoDate").value = localDateString();
+    load();
+    setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  </script>
+</body>
+</html>

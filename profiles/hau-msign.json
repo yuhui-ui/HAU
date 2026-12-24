@@ -1,0 +1,215 @@
+{
+  "name": "hau-msign",
+  "baseUrl": "https://msign.hau.edu.cn",
+  "headers": {
+    "Referer": "https://msign.hau.edu.cn/exercise/main",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+  },
+  "auth": {
+    "mode": "cookie",
+    "cookie": "",
+    "loginUrl": "https://cas-new.hau.edu.cn/cas/login?service=https%3A%2F%2Fmsign.hau.edu.cn%2Fcaslogin.asp",
+    "loginUrlPattern": "/cas/login",
+    "refreshScript": "scripts/hau-msign-login.mjs",
+    "sessionExpiredPatterns": [
+      "请先登录",
+      "重新登录",
+      "登录超时"
+    ],
+    "browser": {
+      "headless": false,
+      "loginSuccessUrl": "/exercise/main"
+    }
+  },
+  "storage": {
+    "sessionFile": "data/hau-msign-session.json"
+  },
+  "actions": {
+    "today": {
+      "method": "GET",
+      "path": "/exercise/checking",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "当日签到"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "history": {
+      "method": "GET",
+      "path": "/exercise/check_history",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "历史签到"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "requirement": {
+      "method": "GET",
+      "path": "/exercise/requirement",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "签到要求"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "summary": {
+      "method": "GET",
+      "path": "/exercise/sum",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "签到汇总"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "grade": {
+      "method": "GET",
+      "path": "/exercise/checkResult",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "期终总评"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "warning": {
+      "method": "GET",
+      "path": "/exercise/warning",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "晨跑预警"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "punish": {
+      "method": "GET",
+      "path": "/exercise/punish",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "违纪情况"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "provision": {
+      "method": "GET",
+      "path": "/exercise/provision",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "管理规定"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "kw_today": {
+      "method": "GET",
+      "path": "/exercise/kwchecking",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "当日签到"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "kw_history": {
+      "method": "GET",
+      "path": "/exercise/kwcheck_history",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "历史签到"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "kw_requirement": {
+      "method": "GET",
+      "path": "/exercise/kwrequirement",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "考勤要求"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "kw_summary": {
+      "method": "GET",
+      "path": "/exercise/kwsum",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "课外汇总"
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    }
+  },
+  "defaults": {
+    "timeoutMs": 20000,
+    "intervalMs": 2000,
+    "concurrency": 2,
+    "jitterMs": 500
+  }
+}

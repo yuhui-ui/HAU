@@ -1,0 +1,39 @@
+{
+  "mcpServers": {
+    "hau-jwc": {
+      "command": "node",
+      "args": ["<PROJECT_DIR>/src/index.js"],
+      "env": {
+        "CLASS_GRABBER_PROFILE": "<PROJECT_DIR>/profiles/hau.json"
+      }
+    },
+    "hau-msign": {
+      "command": "node",
+      "args": ["<PROJECT_DIR>/src/index.js"],
+      "env": {
+        "CLASS_GRABBER_PROFILE": "<PROJECT_DIR>/profiles/hau-msign.json"
+      }
+    },
+    "hau-pu": {
+      "command": "node",
+      "args": ["<PROJECT_DIR>/src/index.js"],
+      "env": {
+        "CLASS_GRABBER_PROFILE": "<PROJECT_DIR>/profiles/hau-pu.json"
+      }
+    },
+    "hau-xxt": {
+      "command": "node",
+      "args": ["<PROJECT_DIR>/src/index.js"],
+      "env": {
+        "CLASS_GRABBER_PROFILE": "<PROJECT_DIR>/profiles/hau-xxt.json"
+      }
+    },
+    "hau-evo": {
+      "command": "node",
+      "args": ["<PROJECT_DIR>/src/index.js"],
+      "env": {
+        "CLASS_GRABBER_PROFILE": "<PROJECT_DIR>/profiles/hau-evo.json"
+      }
+    }
+  }
+}

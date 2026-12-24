@@ -1,0 +1,237 @@
+{
+  "name": "hau-qiangzhi",
+  "baseUrl": "http://jwc.hau.edu.cn",
+  "headers": {
+    "Referer": "http://jwc.hau.edu.cn/jsxsd/framework/xsMain.jsp",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+  },
+  "auth": {
+    "mode": "cookie",
+    "cookie": "",
+    "loginUrl": "https://cas-new.hau.edu.cn/cas/login?service=http%3A%2F%2Fjwc.hau.edu.cn%2Fsso.jsp",
+    "loginUrlPattern": "/cas/login",
+    "refreshScript": "scripts/hau-cas-login.mjs",
+    "sessionExpiredPatterns": [
+      "用户没有登录",
+      "请重新登录",
+      "登录超时",
+      "cas-new.hau.edu.cn/cas/login",
+      "/cas/login?service="
+    ],
+    "browser": {
+      "headless": false,
+      "loginSuccessUrl": "/jsxsd/framework/xsMain"
+    }
+  },
+  "storage": {
+    "sessionFile": "data/hau-jwc-session.json"
+  },
+  "cacheTtlMs": 30000,
+  "vars": {
+    "xnxq01id": "2026-2027-1",
+    "zc": "",
+    "kbjcmsid": "9465D1D5E75C0685E053640410ACBA82",
+    "xnxqid": "2026-2027-1",
+    "kksj": ""
+  },
+  "actions": {
+    "schedule": {
+      "method": "POST",
+      "path": "/jsxsd/xskb/xskb_list.do",
+      "contentType": "form",
+      "body": {
+        "xnxq01id": "{{xnxq01id}}",
+        "zc": "{{zc}}",
+        "kbjcmsid": "{{kbjcmsid}}"
+      },
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "学期理论课表"
+        },
+        "htmlTable": {
+          "tableIndex": 0,
+          "headerRow": 0,
+          "firstDataRow": 1,
+          "headers": [
+            "slot",
+            "星期一",
+            "星期二",
+            "星期三",
+            "星期四",
+            "星期五",
+            "星期六",
+            "星期日"
+          ]
+        },
+        "fields": {
+          "slot": "slot",
+          "monday": "星期一",
+          "tuesday": "星期二",
+          "wednesday": "星期三",
+          "thursday": "星期四",
+          "friday": "星期五",
+          "saturday": "星期六",
+          "sunday": "星期日"
+        }
+      }
+    },
+    "grades": {
+      "method": "GET",
+      "path": "/jsxsd/kscj/cjcx_list",
+      "query": {
+        "kksj": "{{kksj}}"
+      },
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "学生个人考试成绩"
+        },
+        "htmlTable": {
+          "tableIndex": 0,
+          "headerRow": 0,
+          "firstDataRow": 1,
+          "useHeaderKeys": true
+        },
+        "fields": {
+          "id": "课程编号",
+          "name": "课程名称",
+          "term": "开课学期",
+          "score": "成绩",
+          "credits": "学分",
+          "hours": "总学时",
+          "gpa": "绩点",
+          "examType": "考核方式",
+          "examNature": "考试性质",
+          "courseAttribute": "课程属性",
+          "courseNature": "课程性质",
+          "electiveCategory": "通选课类别"
+        }
+      }
+    },
+    "exams": {
+      "method": "POST",
+      "path": "/jsxsd/xsks/xsksap_list",
+      "contentType": "form",
+      "body": {
+        "xnxqid": "{{xnxqid}}",
+        "xqlb": "",
+        "xqlbmc": "",
+        "sxxnxq": "",
+        "dqxnxq": "",
+        "ckbz": ""
+      },
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "考试安排查询"
+        },
+        "htmlTable": {
+          "tableIndex": 0,
+          "headerRow": 0,
+          "firstDataRow": 1,
+          "useHeaderKeys": true
+        },
+        "fields": {
+          "index": "序号",
+          "campus": "校区",
+          "examCampus": "考场校区",
+          "session": "考试场次",
+          "id": "课程编号",
+          "name": "课程名称",
+          "teacher": "授课教师",
+          "time": "考试时间",
+          "room": "考场",
+          "seat": "座位号",
+          "admissionTicket": "准考证号",
+          "note": "备注"
+        }
+      }
+    },
+    "innovation_credits": {
+      "method": "GET",
+      "path": "/jsxsd/pyfa/cxxf_query",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "创新学分查询"
+        },
+        "htmlTable": {
+          "tableIndex": 0,
+          "headerRow": 0,
+          "firstDataRow": 1,
+          "useHeaderKeys": true
+        },
+        "fields": {
+          "index": "序号",
+          "term": "学年学期",
+          "projectId": "项目编号",
+          "projectName": "项目名称",
+          "studentId": "学号",
+          "name": "姓名",
+          "credits": "学分",
+          "creditType": "学分类型",
+          "note": "备注"
+        }
+      }
+    },
+    "selected": {
+      "method": "POST",
+      "path": "/jsxsd/xkgl/loadXsxkjgList",
+      "contentType": "form",
+      "body": {
+        "xnxqid": "{{xnxqid}}"
+      },
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "选课结果查询"
+        },
+        "htmlTable": {
+          "tableIndex": 0,
+          "headerRow": 0,
+          "firstDataRow": 1,
+          "useHeaderKeys": true
+        },
+        "fields": {
+          "index": "序号",
+          "id": "课程编号",
+          "name": "课程名称",
+          "teacher": "上课老师",
+          "hours": "总学时",
+          "credits": "学分",
+          "courseAttribute": "课程属性",
+          "courseNature": "课程性质"
+        }
+      }
+    },
+    "selection_rounds": {
+      "method": "GET",
+      "path": "/jsxsd/xsxk/xklc_list",
+      "response": {
+        "success": {
+          "from": "text",
+          "includes": "学生选课中心"
+        },
+        "htmlTable": {
+          "tableIndex": 0,
+          "headerRow": 0,
+          "firstDataRow": 1,
+          "useHeaderKeys": true
+        },
+        "fields": {
+          "term": "学年学期",
+          "name": "选课名称",
+          "time": "选课时间",
+          "action": "操作"
+        }
+      }
+    }
+  },
+  "defaults": {
+    "timeoutMs": 20000,
+    "intervalMs": 2000,
+    "concurrency": 2,
+    "jitterMs": 500
+  }
+}

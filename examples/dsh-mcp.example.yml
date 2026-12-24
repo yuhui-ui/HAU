@@ -1,0 +1,61 @@
+# 复制到本机 DSH 的 cordis.patch.yml 后，把 <PROJECT_DIR> 和 <NODE_EXE> 换成实际值。
+- id: mcp-hau-jwc
+  name: "@deepseek-ai/dsh-mcp-client"
+  config:
+    serverName: hau-jwc
+    transport: stdio
+    command: '<NODE_EXE>'
+    args:
+      - '<PROJECT_DIR>/src/index.js'
+    cwd: '<PROJECT_DIR>'
+    env:
+      CLASS_GRABBER_PROFILE: '<PROJECT_DIR>/profiles/hau.json'
+    toolCallTimeoutMs: 180000
+- id: mcp-hau-msign
+  name: "@deepseek-ai/dsh-mcp-client"
+  config:
+    serverName: hau-msign
+    transport: stdio
+    command: '<NODE_EXE>'
+    args:
+      - '<PROJECT_DIR>/src/index.js'
+    cwd: '<PROJECT_DIR>'
+    env:
+      CLASS_GRABBER_PROFILE: '<PROJECT_DIR>/profiles/hau-msign.json'
+    toolCallTimeoutMs: 180000
+- id: mcp-hau-pu
+  name: "@deepseek-ai/dsh-mcp-client"
+  config:
+    serverName: hau-pu
+    transport: stdio
+    command: '<NODE_EXE>'
+    args:
+      - '<PROJECT_DIR>/src/index.js'
+    cwd: '<PROJECT_DIR>'
+    env:
+      CLASS_GRABBER_PROFILE: '<PROJECT_DIR>/profiles/hau-pu.json'
+    toolCallTimeoutMs: 180000
+- id: mcp-hau-xxt
+  name: "@deepseek-ai/dsh-mcp-client"
+  config:
+    serverName: hau-xxt
+    transport: stdio
+    command: '<NODE_EXE>'
+    args:
+      - '<PROJECT_DIR>/src/index.js'
+    cwd: '<PROJECT_DIR>'
+    env:
+      CLASS_GRABBER_PROFILE: '<PROJECT_DIR>/profiles/hau-xxt.json'
+    toolCallTimeoutMs: 180000
+- id: mcp-hau-evo
+  name: "@deepseek-ai/dsh-mcp-client"
+  config:
+    serverName: hau-evo
+    transport: stdio
+    command: '<NODE_EXE>'
+    args:
+      - '<PROJECT_DIR>/src/index.js'
+    cwd: '<PROJECT_DIR>'
+    env:
+      CLASS_GRABBER_PROFILE: '<PROJECT_DIR>/profiles/hau-evo.json'
+    toolCallTimeoutMs: 180000

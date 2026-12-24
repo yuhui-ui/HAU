@@ -1,0 +1,100 @@
+{
+  "name": "hau-xxt",
+  "baseUrl": "https://mooc1.chaoxing.com",
+  "headers": {
+    "Referer": "https://i.chaoxing.com/",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+  },
+  "auth": {
+    "mode": "cookie",
+    "cookie": "",
+    "loginUrl": "https://passport2.chaoxing.com/login?fid=&refer=https%3A%2F%2Fi.chaoxing.com",
+    "loginUrlPattern": "passport2.chaoxing.com/login",
+    "sessionExpiredPatterns": [
+      "用户登录",
+      "passport2.chaoxing.com/login",
+      "请先登录",
+      "请登录",
+      "登录超时"
+    ]
+  },
+  "storage": {
+    "sessionFile": "data/hau-xxt-session.json"
+  },
+  "vars": {},
+  "actions": {
+    "home": {
+      "method": "GET",
+      "path": "https://i.chaoxing.com/",
+      "response": {
+        "success": {
+          "from": "status",
+          "equals": 200
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "courses": {
+      "method": "GET",
+      "path": "https://mooc1.chaoxing.com/visit/courses",
+      "response": {
+        "success": {
+          "from": "status",
+          "equals": 200
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    },
+    "courses_list": {
+      "method": "GET",
+      "path": "https://mooc1.chaoxing.com/visit/courses",
+      "response": {
+        "success": {
+          "from": "status",
+          "equals": 200
+        },
+        "htmlBlocks": {
+          "pattern": "<li[^>]*class=\"[^\"]*courseItem[^\"]*\"[\\s\\S]*?</li>",
+          "flags": "gi",
+          "fields": {
+            "courseId": "name=\"courseId\"[^>]*value=\"([^\"]*)\"",
+            "classId": "name=\"classId\"[^>]*value=\"([^\"]*)\"",
+            "name": "class=\"courseName\"[^>]*title=\"([^\"]*)\"",
+            "url": "class=\"courseName\"[^>]*href=['\"]([^'\"]*)['\"]",
+            "teacher": "<p[^>]*title=\"([^\"]*)\"",
+            "cover": "imagedata='([^']+)'"
+          }
+        }
+      }
+    },
+    "my_courses": {
+      "method": "GET",
+      "path": "https://mooc1.chaoxing.com/mycourse/studentcourse",
+      "response": {
+        "success": {
+          "from": "status",
+          "equals": 200
+        },
+        "htmlText": true,
+        "fields": {
+          "title": "title",
+          "text": "text"
+        }
+      }
+    }
+  },
+  "defaults": {
+    "timeoutMs": 20000,
+    "intervalMs": 5000,
+    "concurrency": 2,
+    "jitterMs": 500
+  }
+}

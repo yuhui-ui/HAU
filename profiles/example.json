@@ -1,0 +1,118 @@
+{
+  "name": "example-mock",
+  "baseUrl": "http://127.0.0.1:8787",
+  "headers": {
+    "X-Requested-With": "XMLHttpRequest"
+  },
+  "auth": {
+    "mode": "cookie",
+    "cookie": "session=demo",
+    "detectHtmlLogin": true
+  },
+  "actions": {
+    "list": {
+      "method": "POST",
+      "path": "/api/courses",
+      "contentType": "form",
+      "body": {
+        "keyword": "{{keyword}}"
+      },
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": "msg",
+        "itemsPath": "data",
+        "fields": {
+          "id": "kch",
+          "name": "kcmc",
+          "section": "kxh",
+          "teacher": "xm",
+          "schedule": "sksj",
+          "remaining": "syrs",
+          "status": "xkzt"
+        }
+      }
+    },
+    "grab": {
+      "method": "POST",
+      "path": "/api/enroll",
+      "contentType": "json",
+      "body": {
+        "courseId": "{{courseId}}",
+        "sectionId": "{{sectionId}}"
+      },
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": "msg",
+        "alreadyPatterns": [
+          "已选过",
+          "已选该课",
+          "重复选"
+        ]
+      }
+    },
+    "list_enrolled": {
+      "method": "GET",
+      "path": "/api/enrolled",
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": "msg",
+        "itemsPath": "data",
+        "fields": {
+          "id": "kch",
+          "name": "kcmc",
+          "section": "kxh",
+          "teacher": "xm",
+          "schedule": "sksj",
+          "remaining": "syrs",
+          "status": "xkzt"
+        }
+      }
+    },
+    "drop": {
+      "method": "POST",
+      "path": "/api/drop",
+      "contentType": "json",
+      "body": {
+        "courseId": "{{courseId}}",
+        "sectionId": "{{sectionId}}"
+      },
+      "response": {
+        "success": {
+          "path": "code",
+          "equals": 0
+        },
+        "messagePath": "msg"
+      }
+    }
+  },
+  "availability": {
+    "remainingField": "syrs",
+    "openStatusValues": [
+      "可选",
+      "未选",
+      "1"
+    ],
+    "closedStatusValues": [
+      "已满",
+      "不可选",
+      "0"
+    ],
+    "pollGrabWhenUnknown": true
+  },
+  "defaults": {
+    "timeoutMs": 15000,
+    "intervalMs": 1500,
+    "concurrency": 3,
+    "jitterMs": 300,
+    "monitorStrategy": "poll"
+  }
+}
