@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-20%2B-3C873A?logo=nodedotjs&logoColor=white" alt="Node.js 20+"></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-22%2B-3C873A?logo=nodedotjs&logoColor=white" alt="Node.js 22+"></a>
   <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/MCP-SDK-1f6feb" alt="MCP SDK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/yuhui-ui/HAU" alt="License"></a>
   <a href="https://github.com/yuhui-ui/HAU/commits/main"><img src="https://img.shields.io/github/last-commit/yuhui-ui/HAU" alt="Last commit"></a>
@@ -36,7 +36,7 @@
 
 ## 🚀 快速开始
 
-要求：**Node.js 20+**。
+要求：**Node.js 22+**。
 
 ```powershell
 git clone https://github.com/yuhui-ui/HAU.git
@@ -79,6 +79,7 @@ flowchart LR
 
 ## 📚 文档
 
+- [部署说明](DEPLOY.md)
 - [完整功能表](FEATURES.md)
 - [安全说明](SECURITY.md)
 - [贡献指南](CONTRIBUTING.md)
@@ -164,7 +165,7 @@ class-grabber-mcp/
 
 ## 2. 先跑通本地演示
 
-要求：Node.js 20+。
+要求：Node.js 22+。
 
 ```powershell
 cd <PROJECT_DIR>

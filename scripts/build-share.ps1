@@ -30,6 +30,7 @@ foreach ($file in @(
 
 foreach ($file in @(
     "README.md",
+    "DEPLOY.md",
     "FEATURES.md",
     "LICENSE",
     "SECURITY.md",
@@ -39,6 +40,7 @@ foreach ($file in @(
     ".gitignore",
     ".gitattributes",
     ".editorconfig",
+    ".nvmrc",
     "setup.cmd",
     "start-dashboard.cmd",
     "start-dashboard.ps1",

@@ -13,7 +13,7 @@
     "class-grabber-mcp": "src/index.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node src/index.js",

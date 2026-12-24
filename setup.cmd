@@ -5,7 +5,17 @@ cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
   echo 未检测到 Node.js。
-  echo 请先安装 Node.js 20 或更高版本：https://nodejs.org/
+  echo 请先安装 Node.js 22 或更高版本：https://nodejs.org/
+  pause
+  exit /b 1
+)
+
+set "NODE_MAJOR="
+for /f %%v in ('node -p "process.versions.node.split('.')[0]"') do set "NODE_MAJOR=%%v"
+if "%NODE_MAJOR%"=="" set "NODE_MAJOR=0"
+if %NODE_MAJOR% LSS 22 (
+  echo 需要 Node.js 22 或更高版本，当前版本：
+  node -v
   pause
   exit /b 1
 )
