@@ -5,6 +5,10 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuhui-ui/HAU.git"
+  },
   "bin": {
     "class-grabber-mcp": "src/index.js"
   },
