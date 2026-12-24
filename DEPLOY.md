@@ -8,6 +8,8 @@
 - Node.js 22 或更高版本：https://nodejs.org/
 - 能访问学校教务、晨跑、PU、学习通和门禁服务
 
+Android 手机端部署见 [MOBILE.md](MOBILE.md)；iOS 不能本地运行 Node.js，只能通过电脑/VPS 远程使用。
+
 ## 最简单的方式：下载发布包
 
 1. 打开仓库的 Releases 页面，下载最新的 `class-grabber-mcp-share-*.zip`。

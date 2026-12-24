@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6feb">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <title>淮安大学 · 校园数据面板</title>
   <style>
     :root {
@@ -2039,6 +2043,9 @@
       setEvoLeaveMessage("已取消修改");
     });
 
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
     if (!$("evoDate").value) $("evoDate").value = localDateString();
     load();
     setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);

@@ -4,6 +4,7 @@ import { promisify } from "node:util";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { startHttpMcp } from "./http-mcp.js";
 import { findMatchingItem, getAvailability, publicItem, verifyEnrollment } from "./actions.js";
 import { browserLogin } from "./browser.js";
 import {
@@ -18,16 +19,15 @@ import { MonitorManager } from "./monitor.js";
 import { parsePage } from "./page.js";
 import { sleep, truncate } from "./util.js";
 
-const server = new McpServer(
-  {
-    name: "class-grabber-mcp",
-    version: "0.1.0"
-  },
-  {
-    instructions:
-      "这是淮安大学校园信息 MCP。先调用 session_status 查看当前 profile 和可用 action；查询类操作调用 run_action，action 名称见工具描述和 session_status。教务 profile 的 action 有 schedule/grades/selected/exams/innovation_credits/selection_rounds；阳光晨跑 profile 的 action 有 today/history/requirement/summary/grade/warning/punish/kw_today/kw_history/kw_requirement/kw_summary；PU校园 profile 的 action 有 score_summary/score_years/score_categories/apply_categories/my_activities_pending/my_activities_approved/my_activities_rejected/my_initiated_activities；学习通 profile 的 action 有 home/courses/courses_list/my_courses；门禁 profile 的 action 有 person/inout_list_fas/inout_list_gas/leave_types/leave_list/leave_detail/leave_apply/leave_update/leave_cancel/leave_approve（inout 需要 date=YYYY-MM-DD；leave_list 可用 queryFlag=1/2；leave_detail/leave_update/leave_cancel/leave_approve 需要 approvalId；leave_apply/leave_update 需要 leaveType/startTime/endTime/reason；leave_approve 需要 decision=1/2）。Cookie 或 token 过期时调用 refresh_session，不要向用户索要密码；学习通需要扫码时在数据面板的「学习通账号」区重新扫码，门禁需要学校 EVO 服务器地址和账号密码，在数据面板的「门禁账号」区登录。"
-  }
-);
+const SERVER_INFO = {
+  name: "class-grabber-mcp",
+  version: "0.2.0"
+};
+
+const SERVER_INSTRUCTIONS =
+  "这是淮安大学校园信息 MCP。先调用 session_status 查看当前 profile 和可用 action；查询类操作调用 run_action，action 名称见工具描述和 session_status。教务 profile 的 action 有 schedule/grades/selected/exams/innovation_credits/selection_rounds；阳光晨跑 profile 的 action 有 today/history/requirement/summary/grade/warning/punish/kw_today/kw_history/kw_requirement/kw_summary；PU校园 profile 的 action 有 score_summary/score_years/score_categories/apply_categories/my_activities_pending/my_activities_approved/my_activities_rejected/my_initiated_activities；学习通 profile 的 action 有 home/courses/courses_list/my_courses；门禁 profile 的 action 有 person/inout_list_fas/inout_list_gas/leave_types/leave_list/leave_detail/leave_apply/leave_update/leave_cancel/leave_approve（inout 需要 date=YYYY-MM-DD；leave_list 可用 queryFlag=1/2；leave_detail/leave_update/leave_cancel/leave_approve 需要 approvalId；leave_apply/leave_update 需要 leaveType/startTime/endTime/reason；leave_approve 需要 decision=1/2）。Cookie 或 token 过期时调用 refresh_session，不要向用户索要密码；学习通需要扫码时在数据面板的「学习通账号」区重新扫码，门禁需要学校 EVO 服务器地址和账号密码，在数据面板的「门禁账号」区登录。";
+
+const toolDefinitions = [];
 
 const execFileAsync = promisify(execFile);
 
@@ -71,14 +71,24 @@ function fail(error) {
 }
 
 function addTool(name, description, schema, handler) {
-  server.tool(name, description, schema, async (args) => {
-    try {
-      return ok(await handler(args || {}));
-    } catch (error) {
-      console.error(`[class-grabber] ${name} 失败：${error.stack || error.message}`);
-      return fail(error);
-    }
-  });
+  toolDefinitions.push({ name, description, schema, handler });
+}
+
+function createMcpServer() {
+  const server = new McpServer(SERVER_INFO, { instructions: SERVER_INSTRUCTIONS });
+  for (const definition of toolDefinitions) {
+    server.tool(definition.name, definition.description, definition.schema, async (args) => {
+      try {
+        return ok(await definition.handler(args || {}));
+      } catch (error) {
+        console.error(
+          `[class-grabber] ${definition.name} 失败：${error.stack || error.message}`
+        );
+        return fail(error);
+      }
+    });
+  }
+  return server;
 }
 
 const extraSchema = z
@@ -494,12 +504,6 @@ addTool(
 
 async function main() {
   state = await buildState(process.env.CLASS_GRABBER_PROFILE);
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  console.error(
-    `[class-grabber-mcp] 已启动 profile=${state.profile.name} baseUrl=${state.profile.baseUrl} actions=${Object.keys(state.profile.actions || {}).join(",")}`
-  );
-
   const shutdown = async () => {
     try {
       await monitor.stop();
@@ -510,6 +514,21 @@ async function main() {
   };
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
+
+  if (String(process.env.MCP_TRANSPORT || "").toLowerCase() === "http") {
+    await startHttpMcp(createMcpServer, { profileName: state.profile.name });
+    console.error(
+      `[class-grabber-mcp] 已启动 HTTP MCP profile=${state.profile.name} baseUrl=${state.profile.baseUrl} actions=${Object.keys(state.profile.actions || {}).join(",")}`
+    );
+    return;
+  }
+
+  const server = createMcpServer();
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+  console.error(
+    `[class-grabber-mcp] 已启动 profile=${state.profile.name} baseUrl=${state.profile.baseUrl} actions=${Object.keys(state.profile.actions || {}).join(",")}`
+  );
 }
 
 main().catch((error) => {

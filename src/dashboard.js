@@ -1167,6 +1167,28 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, { reloaded: true, clients: loaded });
       return;
     }
+    const staticFiles = {
+      "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json; charset=utf-8", "no-cache"],
+      "/sw.js": ["sw.js", "text/javascript; charset=utf-8", "no-cache"],
+      "/icon-192.png": ["icon-192.png", "image/png", "public, max-age=86400"],
+      "/icon-512.png": ["icon-512.png", "image/png", "public, max-age=86400"]
+    };
+    if (staticFiles[url.pathname]) {
+      const [file, contentType, cacheControl] = staticFiles[url.pathname];
+      try {
+        const data = await fs.readFile(path.join(PROJECT_ROOT, "public", file));
+        res.writeHead(200, {
+          "content-type": contentType,
+          "cache-control": cacheControl,
+          "x-content-type-options": "nosniff"
+        });
+        res.end(data);
+      } catch {
+        res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+        res.end("Not found");
+      }
+      return;
+    }
     if (url.pathname === "/" || url.pathname === "/index.html") {
       const html = await fs.readFile(path.join(PROJECT_ROOT, "public", "dashboard.html"), "utf8");
       res.writeHead(200, {

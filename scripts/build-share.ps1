@@ -9,7 +9,7 @@ if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 if (Test-Path $zip) { Remove-Item -LiteralPath $zip -Force }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
-foreach ($dir in @("src", "profiles", "public", "test", "examples", "docs")) {
+foreach ($dir in @("src", "profiles", "public", "test", "examples", "docs", "mobile")) {
     Copy-Item -LiteralPath (Join-Path $root $dir) -Destination (Join-Path $stage $dir) -Recurse -Force
 }
 
@@ -22,6 +22,7 @@ foreach ($file in @(
     "switch-account.mjs",
     "make-config.mjs",
     "sync-readme.mjs",
+    "mobile-start.mjs",
     "install-autostart.ps1",
     "remove-autostart.ps1"
 )) {
@@ -31,6 +32,7 @@ foreach ($file in @(
 foreach ($file in @(
     "README.md",
     "DEPLOY.md",
+    "MOBILE.md",
     "FEATURES.md",
     "LICENSE",
     "SECURITY.md",

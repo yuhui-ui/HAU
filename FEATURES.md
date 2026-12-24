@@ -111,7 +111,17 @@
 | 已选课程 / 选课状态 | 当前学期已选课程、选课批次 |
 | 课程成绩 | 课程数、总学分、平均绩点、成绩明细 |
 
-## 八、账号与安全
+## 八、手机端部署
+
+| 功能 | 说明 | 状态 |
+|---|---|---|
+| Android Termux | `mobile/setup-termux.sh` 一键安装 Node 22+、依赖并启动面板和 MCP | 已支持 |
+| PWA 面板 | 手机浏览器可添加到主屏幕，service worker 缓存面板外壳 | 已支持 |
+| MCP StreamableHTTP | `MCP_TRANSPORT=http` 提供多个会话的 `/mcp` 入口，Bearer Token 鉴权 | 已支持 |
+| 远程 MCP | 电脑/VPS 绑定 Tailscale/HTTPS 后，支持的手机 AI 可远程调用 | 需客户端支持 |
+| iOS 本地运行 | 普通 iPhone 不能运行 Node 服务 | 不支持 |
+
+## 九、账号与安全
 
 | 项目 | 说明 |
 |---|---|
