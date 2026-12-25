@@ -149,6 +149,19 @@ async function saveLastGoodDashboard(data, accountId) {
   }
 }
 
+function recentGradeTerms() {
+  const now = new Date();
+  const startYear = now.getFullYear() - (now.getMonth() >= 7 ? 0 : 1);
+  const currentHalf = now.getMonth() >= 7 ? 1 : 2;
+  const terms = [`${startYear}-${startYear + 1}-${currentHalf}`];
+  terms.push(`${startYear}-${startYear + 1}-${currentHalf === 1 ? 2 : 1}`);
+  for (let offset = 1; offset <= 3; offset += 1) {
+    const year = startYear - offset;
+    terms.push(`${year}-${year + 1}-2`, `${year}-${year + 1}-1`);
+  }
+  return [...new Set(terms)];
+}
+
 function mergeDashboardFallback(data, errors, lastGood) {
   if (!lastGood) return { merged: data, staleSections: [] };
   const merged = JSON.parse(JSON.stringify(data));
@@ -607,8 +620,35 @@ async function collectDashboard() {
       return null;
     }
   };
-  const runHau = (key, action) => (hauReady ? run(key, action) : Promise.resolve(null));
+  const runHau = (key, action, vars = {}) =>
+    hauReady ? run(key, action, vars) : Promise.resolve(null);
   const runPu = (action) => (puReady ? run("pu", action) : Promise.resolve(null));
+
+  const fetchGrades = async () => {
+    const first = await runHau("jwc", "grades");
+    if (first?.items?.length) return first;
+    const results = await Promise.all(
+      recentGradeTerms().map((term) => runHau("jwc", "grades", { kksj: term }))
+    );
+    const seen = new Set();
+    const items = [];
+    for (const result of results) {
+      for (const item of result?.items || []) {
+        const key = `${item.term || ""}|${item.id || ""}|${item.name || ""}|${item.score || ""}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          items.push(item);
+        }
+      }
+    }
+    if (!items.length) return first;
+    return {
+      ...(first || {}),
+      success: true,
+      items,
+      message: first?.message || "学生个人考试成绩"
+    };
+  };
 
   const [
     scheduleResult,
@@ -637,7 +677,7 @@ async function collectDashboard() {
   ] = await Promise.all([
     runHau("jwc", "schedule"),
     runHau("jwc", "selected"),
-    runHau("jwc", "grades"),
+    fetchGrades(),
     runHau("jwc", "exams"),
     runHau("jwc", "innovation_credits"),
     runHau("jwc", "selection_rounds"),
