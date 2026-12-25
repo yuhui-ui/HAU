@@ -257,6 +257,7 @@
     .evo-leave-detail-actions button.secondary { border: 1px solid #dce8f4; background: #f7fbff; color: var(--ink); }
     .evo-leave-detail-actions button.danger { background: linear-gradient(135deg, #d9534f, #ef6f6a); }
     .error { background: #fff4e5; border: 1px solid #f2d4a6; color: #875600; padding: 12px 14px; border-radius: 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.5; }
+    .loading-box { background: #eaf3ff; border: 1px solid #cfe2fb; color: var(--blue); padding: 12px 14px; border-radius: 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.5; }
     .hidden { display: none !important; }
     .footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 26px; line-height: 1.7; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
@@ -303,6 +304,7 @@
     </header>
 
     <div id="errorBox" class="error hidden"></div>
+    <div id="loadingBox" class="loading-box">正在加载你的数据…</div>
     <section class="stats" id="stats"></section>
 
     <section class="panel account-panel" id="accountPanel">
@@ -1754,7 +1756,53 @@
       $("gradesPanel").innerHTML = html;
     }
 
+    const DASHBOARD_CACHE_KEY = "hau-dashboard-cache-v1";
+    let lastRenderedData = null;
+
+    function readDashboardCache() {
+      try {
+        const raw = localStorage.getItem(DASHBOARD_CACHE_KEY);
+        if (!raw) return null;
+        const cached = JSON.parse(raw);
+        if (cached?.data?.account || cached?.data?.academics) return cached.data;
+      } catch {
+        // 浏览器禁用 localStorage 或缓存损坏时忽略。
+      }
+      return null;
+    }
+
+    function writeDashboardCache(data) {
+      try {
+        const clean = JSON.parse(JSON.stringify(data));
+        clean.errors = [];
+        clean.staleSections = [];
+        localStorage.setItem(
+          DASHBOARD_CACHE_KEY,
+          JSON.stringify({ savedAt: Date.now(), data: clean })
+        );
+      } catch {
+        // 缓存失败不影响当前展示。
+      }
+    }
+
+    function clearDashboardCache() {
+      try {
+        localStorage.removeItem(DASHBOARD_CACHE_KEY);
+      } catch {
+        // 忽略。
+      }
+    }
+
+    function restoreDashboardFromCache() {
+      const cached = readDashboardCache();
+      if (!cached) return false;
+      render(cached);
+      return true;
+    }
+
     function render(data) {
+      lastRenderedData = data;
+      $("loadingBox").classList.add("hidden");
       renderHeader(data);
       renderStats(data);
       renderMorning(data);
@@ -1768,8 +1816,14 @@
       renderSelection(data);
       renderGrades(data);
       const errors = data.errors || [];
+      const staleSections = data.staleSections || [];
       const box = $("errorBox");
-      if (errors.length) {
+      if (staleSections.length) {
+        box.textContent = `部分数据暂时未更新，已显示最近一次成功结果（${staleSections.join(
+          "、"
+        )}），稍后会自动重试。`;
+        box.classList.remove("hidden");
+      } else if (errors.length) {
         box.textContent = "部分数据获取失败：" + errors.join("；");
         box.classList.remove("hidden");
       } else {
@@ -1788,6 +1842,10 @@
         return;
       }
       loading = true;
+      if (!lastRenderedData) {
+        $("loadingBox").textContent = "正在加载你的数据…";
+        $("loadingBox").classList.remove("hidden");
+      }
       const button = $("refreshBtn");
       button.classList.add("loading");
       button.disabled = true;
@@ -1801,7 +1859,9 @@
             fetch("/api/evo/status", { cache: "no-store" })
           ]);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        render(await response.json());
+        const dashboardData = await response.json();
+        render(dashboardData);
+        writeDashboardCache(dashboardData);
         if (accountsResponse.ok) renderAccounts(await accountsResponse.json());
         if (puResponse.ok) renderPuAccount(await puResponse.json());
         if (xxtResponse.ok) {
@@ -1828,7 +1888,12 @@
         }
       } catch (error) {
         const box = $("errorBox");
-        box.textContent = "刷新失败：" + error.message;
+        $("loadingBox").classList.add("hidden");
+        if (lastRenderedData || readDashboardCache()) {
+          box.textContent = "暂时无法刷新，已继续显示上次数据：" + error.message;
+        } else {
+          box.textContent = "刷新失败：" + error.message;
+        }
         box.classList.remove("hidden");
       } finally {
         loading = false;
@@ -1915,6 +1980,10 @@
         if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
         $("accountPass").value = "";
         renderAccounts(data);
+        clearDashboardCache();
+        lastRenderedData = null;
+        $("loadingBox").textContent = "正在切换到新账号…";
+        $("loadingBox").classList.remove("hidden");
         setAccountMessage(`已切换到 ${data.current?.name || data.current?.username || payload.username}`, "ok");
         load(true);
       } catch (error) {
@@ -2047,6 +2116,7 @@
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
     if (!$("evoDate").value) $("evoDate").value = localDateString();
+    restoreDashboardFromCache();
     load();
     setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });

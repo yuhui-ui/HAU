@@ -5,7 +5,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { loadProfile, PROJECT_ROOT, resolveProjectPath, resolveSessionFile } from "./config.js";
 import { CourseClient } from "./http.js";
-import { readSecretJson } from "./secrets.js";
+import { readSecretJson, writeSecretJson } from "./secrets.js";
 import {
   clearXxtLogin,
   getXxtStatus as getXxtLoginStatus,
@@ -34,6 +34,7 @@ const PORT = Number(process.env.DASHBOARD_PORT) || 8788;
 const CACHE_MS = Number(process.env.DASHBOARD_CACHE_MS) || 60000;
 const DATA_DIR = path.join(PROJECT_ROOT, "data");
 const ACCOUNTS_DIR = path.join(DATA_DIR, "accounts");
+const DASHBOARD_CACHE_FILE = path.join(DATA_DIR, "dashboard-cache.json");
 const PROFILE_FILES = {
   jwc: "profiles/hau.json",
   msign: "profiles/hau-msign.json",
@@ -45,6 +46,8 @@ const PROFILE_FILES = {
 const clients = new Map();
 const refreshPromises = new Map();
 let cache = { data: null, at: 0, promise: null };
+let lastGoodDashboard = null;
+let lastGoodDashboardAccount = "";
 let switchPromise = null;
 let puLoginPromise = null;
 
@@ -117,6 +120,85 @@ async function getPuStatus() {
     loggedIn: Boolean(session?.token),
     user: session?.user || {}
   };
+}
+
+async function getActiveAccountId() {
+  const active = await readJsonFile(path.join(DATA_DIR, "active-account.json"));
+  return String(active?.username || active?.studentId || "");
+}
+
+async function loadLastGoodDashboard() {
+  const saved = await readJsonFile(DASHBOARD_CACHE_FILE);
+  if (saved?.data && saved.accountId) {
+    lastGoodDashboard = saved.data;
+    lastGoodDashboardAccount = String(saved.accountId);
+  }
+}
+
+async function saveLastGoodDashboard(data, accountId) {
+  if (!data || !accountId) return;
+  const clean = JSON.parse(JSON.stringify(data));
+  clean.errors = [];
+  clean.staleSections = [];
+  lastGoodDashboard = clean;
+  lastGoodDashboardAccount = String(accountId);
+  try {
+    await writeSecretJson(DASHBOARD_CACHE_FILE, { accountId: String(accountId), data: clean });
+  } catch (error) {
+    console.error("[dashboard] 保存最近一次数据失败:", error.message);
+  }
+}
+
+function mergeDashboardFallback(data, errors, lastGood) {
+  if (!lastGood) return { merged: data, staleSections: [] };
+  const merged = JSON.parse(JSON.stringify(data));
+  const staleSections = [];
+  const failed = (prefix) => errors.some((item) => String(item).startsWith(prefix));
+  const jwc = merged.academics || {};
+  const old = lastGood.academics || {};
+  let jwcStale = false;
+  if (failed("jwc.schedule") && old.schedule) {
+    jwc.schedule = old.schedule;
+    jwcStale = true;
+  }
+  if (failed("jwc.selected") && old.selected) {
+    jwc.selected = old.selected;
+    jwcStale = true;
+  }
+  if (failed("jwc.grades") && old.grades) {
+    jwc.grades = old.grades;
+    jwcStale = true;
+  }
+  if (failed("jwc.exams") && old.exams) {
+    jwc.exams = old.exams;
+    jwcStale = true;
+  }
+  if (failed("jwc.selection_rounds") && old.selectionRounds) {
+    jwc.selectionRounds = old.selectionRounds;
+    jwcStale = true;
+  }
+  if (
+    (failed("jwc.grades") || failed("jwc.innovation_credits")) &&
+    old.creditSummary
+  ) {
+    jwc.creditSummary = old.creditSummary;
+    jwcStale = true;
+  }
+  if (jwcStale) {
+    merged.academics = jwc;
+    staleSections.push("教务");
+  }
+  if (failed("msign.") && lastGood.morning) {
+    merged.morning = lastGood.morning;
+    merged.exercise = lastGood.exercise;
+    if (!merged.account?.studentId && lastGood.account) merged.account = lastGood.account;
+    staleSections.push("晨跑");
+  }
+  if (failed("pu.") && lastGood.pu) {
+    merged.pu = lastGood.pu;
+    staleSections.push("PU");
+  }
+  return { merged, staleSections };
 }
 
 function emptyDashboard(message) {
@@ -678,7 +760,7 @@ async function collectDashboard() {
     user: xxtStatus.user || {}
   };
 
-  return {
+  const current = {
     updatedAt: new Date().toISOString(),
     account,
     morning,
@@ -696,6 +778,36 @@ async function collectDashboard() {
     xxt,
     errors
   };
+
+  const activeAccountId =
+    (await getActiveAccountId()) || String(account?.studentId || account?.username || "");
+  if (
+    lastGoodDashboard &&
+    lastGoodDashboardAccount &&
+    activeAccountId &&
+    lastGoodDashboardAccount !== activeAccountId
+  ) {
+    lastGoodDashboard = null;
+    lastGoodDashboardAccount = "";
+  }
+
+  const { merged, staleSections } = mergeDashboardFallback(current, errors, lastGoodDashboard);
+  merged.staleSections = staleSections;
+  const hasData = Boolean(
+    merged.account?.studentId ||
+      merged.account?.name ||
+      merged.academics?.schedule?.length ||
+      merged.academics?.selected?.length ||
+      merged.academics?.grades?.items?.length ||
+      merged.academics?.exams?.length ||
+      merged.morning?.summary ||
+      merged.exercise?.summary ||
+      merged.pu?.loggedIn
+  );
+  if (hasData) {
+    await saveLastGoodDashboard(merged, activeAccountId || merged.account?.studentId || "");
+  }
+  return merged;
 }
 
 async function getDashboard(force = false) {
@@ -1224,6 +1336,7 @@ async function main() {
       console.error(`[dashboard] load ${key} failed: ${error.message}`);
     }
   }
+  await loadLastGoodDashboard();
   server.listen(PORT, HOST, () => {
     console.log(`[dashboard] http://${HOST}:${PORT}`);
   });
