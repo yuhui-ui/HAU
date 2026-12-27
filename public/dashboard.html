@@ -271,6 +271,14 @@
     .assistant-form input:focus { border-color: #8bbcf5; box-shadow: 0 0 0 3px rgba(31, 111, 235, .10); }
     .assistant-form button { border: 0; background: linear-gradient(135deg, #1f6feb, #3c98f5); color: #fff; border-radius: 13px; padding: 12px 18px; font-size: 14px; box-shadow: 0 8px 18px rgba(31, 111, 235, .20); }
     .assistant-form button:disabled { opacity: .6; }
+    .account-collapse { margin-bottom: 18px; padding: 0; }
+    .account-collapse > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; padding: 16px 20px; font-weight: 700; font-size: 15px; list-style: none; user-select: none; }
+    .account-collapse > summary::-webkit-details-marker { display: none; }
+    .account-collapse > summary::after { content: "点击展开"; color: var(--muted); font-size: 12px; font-weight: 400; }
+    .account-collapse[open] > summary::after { content: "点击收起"; }
+    .account-collapse[open] > summary { border-bottom: 1px solid var(--line); }
+    .account-collapse .account-panel { margin: 0; padding: 16px 20px; border: 0; border-radius: 0; box-shadow: none; background: transparent; border-bottom: 1px solid var(--line); }
+    .account-collapse .account-panel:last-child { border-bottom: 0; }
     @media (max-width: 720px) {
       .assistant-messages { max-height: 55vh; }
       .assistant-form input { font-size: 16px; }
@@ -337,6 +345,8 @@
       </form>
     </section>
 
+    <details class="panel account-collapse" id="accountCollapse">
+      <summary><span>账号与登录</span></summary>
     <section class="panel account-panel" id="accountPanel">
       <div class="panel-head">
         <h2>账号</h2>
@@ -410,6 +420,7 @@
       </div>
       <div class="account-message small" id="evoAccountMessage"></div>
     </section>
+    </details>
 
     <section class="grid two">
       <article class="panel" id="morningPanel"></article>
