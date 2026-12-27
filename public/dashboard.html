@@ -258,6 +258,23 @@
     .evo-leave-detail-actions button.danger { background: linear-gradient(135deg, #d9534f, #ef6f6a); }
     .error { background: #fff4e5; border: 1px solid #f2d4a6; color: #875600; padding: 12px 14px; border-radius: 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.5; }
     .loading-box { background: #eaf3ff; border: 1px solid #cfe2fb; color: var(--blue); padding: 12px 14px; border-radius: 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.5; }
+    .assistant-panel { margin-bottom: 18px; }
+    .assistant-messages { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; padding: 4px 2px; margin: 14px 0; }
+    .assistant-message { max-width: 90%; padding: 10px 13px; border-radius: 15px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+    .assistant-message.user { align-self: flex-end; background: linear-gradient(135deg, #1f6feb, #3c98f5); color: #fff; border-bottom-right-radius: 4px; }
+    .assistant-message.bot { align-self: flex-start; background: #f5f9fd; border: 1px solid #e1edf9; color: var(--ink); border-bottom-left-radius: 4px; }
+    .assistant-message.pending { opacity: .68; }
+    .assistant-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .assistant-quick button { border: 1px solid #d5e4f3; background: #f7fbff; color: #205a99; border-radius: 999px; padding: 7px 11px; font-size: 12px; box-shadow: none; }
+    .assistant-form { display: flex; gap: 8px; align-items: center; }
+    .assistant-form input { flex: 1; min-width: 0; border: 1px solid #d5e4f3; background: #fff; border-radius: 13px; padding: 12px 14px; font-size: 14px; color: var(--ink); outline: none; }
+    .assistant-form input:focus { border-color: #8bbcf5; box-shadow: 0 0 0 3px rgba(31, 111, 235, .10); }
+    .assistant-form button { border: 0; background: linear-gradient(135deg, #1f6feb, #3c98f5); color: #fff; border-radius: 13px; padding: 12px 18px; font-size: 14px; box-shadow: 0 8px 18px rgba(31, 111, 235, .20); }
+    .assistant-form button:disabled { opacity: .6; }
+    @media (max-width: 720px) {
+      .assistant-messages { max-height: 55vh; }
+      .assistant-form input { font-size: 16px; }
+    }
     .hidden { display: none !important; }
     .footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 26px; line-height: 1.7; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
@@ -306,6 +323,19 @@
     <div id="errorBox" class="error hidden"></div>
     <div id="loadingBox" class="loading-box">正在加载你的数据…</div>
     <section class="stats" id="stats"></section>
+
+    <section class="panel assistant-panel" id="assistantPanel">
+      <div class="panel-head">
+        <h2>校园问答</h2>
+        <span id="assistantStatus">实时查询教务 / 门户 / 晨跑</span>
+      </div>
+      <div class="assistant-messages" id="assistantMessages"></div>
+      <div class="assistant-quick" id="assistantQuick"></div>
+      <form class="assistant-form" id="assistantForm">
+        <input id="assistantInput" type="text" autocomplete="off" enterkeyhint="send" placeholder="问我：明天有什么课、线代什么时候考试、校园卡余额多少">
+        <button id="assistantSend" type="submit">发送</button>
+      </form>
+    </section>
 
     <section class="panel account-panel" id="accountPanel">
       <div class="panel-head">
@@ -1800,6 +1830,81 @@
       return true;
     }
 
+    let assistantBusy = false;
+
+    function addAssistantMessage(role, text, pending = false) {
+      const box = $("assistantMessages");
+      const item = document.createElement("div");
+      item.className = `assistant-message ${role}${pending ? " pending" : ""}`;
+      item.textContent = text;
+      box.appendChild(item);
+      box.scrollTop = box.scrollHeight;
+      return item;
+    }
+
+    async function askAssistant(question) {
+      const text = String(question || "").trim();
+      if (!text || assistantBusy) return;
+      assistantBusy = true;
+      const input = $("assistantInput");
+      const button = $("assistantSend");
+      const status = $("assistantStatus");
+      button.disabled = true;
+      input.value = "";
+      addAssistantMessage("user", text);
+      const pending = addAssistantMessage("bot", "正在查询实时数据…", true);
+      status.textContent = "正在查询…";
+      try {
+        const response = await fetch("/api/assistant/ask", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ question: text })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || `HTTP ${response.status}`);
+        }
+        pending.textContent = data.answer || "暂时没有答案。";
+        pending.classList.remove("pending");
+        status.textContent = "实时查询";
+      } catch (error) {
+        pending.textContent = "查询失败：" + error.message;
+        pending.classList.remove("pending");
+        status.textContent = "查询失败";
+      } finally {
+        assistantBusy = false;
+        button.disabled = false;
+        input.focus();
+      }
+    }
+
+    function initAssistant() {
+      const quick = $("assistantQuick");
+      const questions = [
+        "明天有什么课",
+        "线代什么时候考试",
+        "校园卡余额多少",
+        "创新实践是什么课",
+        "晨跑还差几次",
+        "学习通有什么作业"
+      ];
+      for (const question of questions) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = question;
+        button.addEventListener("click", () => askAssistant(question));
+        quick.appendChild(button);
+      }
+      addAssistantMessage(
+        "bot",
+        "你好，我可以直接查这些网站的实时数据：课表、考试、成绩、学分、晨跑、课外锻炼、PU、学习通、门禁和一卡通余额。\n\n直接问我就行，例如：明天有什么课？校园卡余额多少？"
+      );
+      $("assistantForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        askAssistant($("assistantInput").value);
+      });
+    }
+
     function render(data) {
       lastRenderedData = data;
       $("loadingBox").classList.add("hidden");
@@ -2116,6 +2221,7 @@
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
     if (!$("evoDate").value) $("evoDate").value = localDateString();
+    initAssistant();
     restoreDashboardFromCache();
     load();
     setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);

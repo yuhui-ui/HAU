@@ -99,9 +99,19 @@ async function trySavedSessionRefresh() {
   return true;
 }
 
+async function discardStaleSession() {
+  const sessionPath = path.join(DATA_DIR, "hau-jwc-session.json");
+  try {
+    await fs.rename(sessionPath, `${sessionPath}.stale`);
+  } catch {
+    // 没有旧 session 时忽略。
+  }
+}
+
 async function main() {
   await fs.mkdir(DATA_DIR, { recursive: true });
   if (await trySavedSessionRefresh()) return;
+  await discardStaleSession();
   const credentials = await readSecretJson(path.join(DATA_DIR, "credentials.json"));
   const jar = new CookieJar();
   const loginUrl = LOGIN_URL;

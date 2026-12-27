@@ -20,11 +20,12 @@
     "mock": "node test/mock-server.js",
     "dashboard": "node src/dashboard.js",
     "mobile": "node scripts/mobile-start.mjs",
+    "portal-login": "node scripts/hau-portal-login.mjs",
     "switch-account": "node scripts/switch-account.mjs",
     "make-config": "node scripts/make-config.mjs",
     "sync-readme": "node scripts/sync-readme.mjs",
-    "test": "node test/smoke.mjs && node test/mcp-tools.mjs && node test/evo.mjs && node test/mcp-http.mjs",
-    "check": "node --check src/index.js && node --check src/config.js && node --check src/http.js && node --check src/http-mcp.js && node --check src/actions.js && node --check src/monitor.js && node --check src/browser.js && node --check src/page.js && node --check src/dashboard.js && node --check src/util.js && node --check src/secrets.js && node --check src/xxt.js && node --check src/xxt-courses.js && node --check src/evo.js && node --check scripts/hau-cas-login.mjs && node --check scripts/hau-msign-login.mjs && node --check scripts/hau-pu-login.mjs && node --check scripts/hau-evo-login.mjs && node --check scripts/switch-account.mjs && node --check scripts/make-config.mjs && node --check scripts/sync-readme.mjs && node --check scripts/mobile-start.mjs"
+    "test": "node test/smoke.mjs && node test/mcp-tools.mjs && node test/evo.mjs && node test/mcp-http.mjs && node test/assistant.mjs",
+    "check": "node --check src/index.js && node --check src/config.js && node --check src/http.js && node --check src/http-mcp.js && node --check src/actions.js && node --check src/monitor.js && node --check src/browser.js && node --check src/page.js && node --check src/dashboard.js && node --check src/assistant.js && node --check src/portal.js && node --check src/util.js && node --check src/secrets.js && node --check src/xxt.js && node --check src/xxt-courses.js && node --check src/evo.js && node --check scripts/hau-cas-login.mjs && node --check scripts/hau-msign-login.mjs && node --check scripts/hau-pu-login.mjs && node --check scripts/hau-evo-login.mjs && node --check scripts/hau-portal-login.mjs && node --check scripts/switch-account.mjs && node --check scripts/make-config.mjs && node --check scripts/sync-readme.mjs && node --check scripts/mobile-start.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.0",

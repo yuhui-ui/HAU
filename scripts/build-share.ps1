@@ -19,6 +19,7 @@ foreach ($file in @(
     "hau-msign-login.mjs",
     "hau-pu-login.mjs",
     "hau-evo-login.mjs",
+    "hau-portal-login.mjs",
     "switch-account.mjs",
     "make-config.mjs",
     "sync-readme.mjs",

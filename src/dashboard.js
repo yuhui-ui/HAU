@@ -6,6 +6,8 @@ import { promisify } from "node:util";
 import { loadProfile, PROJECT_ROOT, resolveProjectPath, resolveSessionFile } from "./config.js";
 import { CourseClient } from "./http.js";
 import { readSecretJson, writeSecretJson } from "./secrets.js";
+import { answerQuestion } from "./assistant.js";
+import { getPortalECard } from "./portal.js";
 import {
   clearXxtLogin,
   getXxtStatus as getXxtLoginStatus,
@@ -865,6 +867,27 @@ async function getDashboard(force = false) {
   return cache.promise;
 }
 
+async function getXxtCoursesForAssistant() {
+  const status = await getXxtLoginStatus();
+  if (!status.loggedIn) {
+    return {
+      loggedIn: false,
+      coursesWithWork: [],
+      coursesWithExams: [],
+      otherCourses: [],
+      totalCourses: 0
+    };
+  }
+  let entry = clients.get("xxt");
+  if (!entry) entry = await loadClient("xxt");
+  const data = await getXxtCourseStatus(entry.client, {
+    force: false,
+    sessionKey: entry.client.sessionFingerprint,
+    accountKey: status.user?.uid || status.user?.name || null
+  });
+  return { loggedIn: true, ...data };
+}
+
 function readJsonBody(req, maxBytes = 1024 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -994,6 +1017,23 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/dashboard") {
       const data = await getDashboard(url.searchParams.get("force") === "1");
       sendJson(res, 200, data);
+      return;
+    }
+    if (url.pathname === "/api/assistant/ask" && req.method === "POST") {
+      const body = await readJsonBody(req);
+      const question = String(body.question || "").trim();
+      if (!question) {
+        const error = new Error("请输入问题");
+        error.statusCode = 400;
+        throw error;
+      }
+      const result = await answerQuestion(question, {
+        getData: () => getDashboard(true),
+        getPortalECard,
+        getXxt: getXxtCoursesForAssistant,
+        getEvoRecords: (date) => getEvoRecords({ date })
+      });
+      sendJson(res, 200, { ok: true, ...result });
       return;
     }
     if (url.pathname === "/api/accounts" && req.method === "GET") {
